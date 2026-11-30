@@ -1,6 +1,24 @@
-# Project state (updated 2026-11-14)
+# Project state (updated 2026-12-01)
 
 Keep this current — it's the shared "where are we" so nobody re-derives it.
+
+## 2026-12-01: Patrice's manuscript review integrated; AI declaration added
+
+- **AI declaration** (`ms/ms.qmd`, before References, 2026-11-30): names Claude Code and the
+  models the commit history records; no other tools are recorded for BACE (add any used
+  outside the repo).
+- **Patrice's review** (`comments/ms_BACE_PP.docx`, 20–25 Nov, on the 11 Nov render): 31
+  paragraphs with tracked changes, 31 comments. All text changes integrated into `ms/ms.qmd`
+  (eight deliberate departures, each listed in `comments/PP_review_tally_2026-12-01.md`,
+  e.g. "generally return a single dataset" kept because phylomice does MI; "or other sources
+  of non-independence" not added because BACE has no such random effects; one tree per
+  imputation run, not every tree). 18 comments resolved in the text (incl. four verified
+  references added to `bib/BACE.bib`: Pyšek 2008, Etard 2020, White 2021, Fournier 2019; the
+  Figure 3 duplicated λ legend fixed with `show.legend = FALSE`, verified by rebuild), 9 need
+  Dan/Shinichi (Jackson 2017 citation fit; Figure 1 "Repeat sweeps" label, PNG only; Figure 2
+  body text reads AI-written; n = 25 scenario; the bias-grows-with-signal sentence; frog
+  image; Discussion simulation paragraph is a stub; PP's CRediT roles), 4 noted. Manuscript
+  not re-rendered; `ms/ms.docx` is untracked and still the 11 Nov version.
 
 ## 2026-11-22: trimmed campaign complete; segfault cause found and fixed (1.0.6); model-based count interval
 
