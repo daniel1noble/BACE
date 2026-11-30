@@ -13,8 +13,8 @@ cleanly onto the current source.
 | Paragraphs with tracked changes | 31 (30 in the text, 1 in the auto-generated reference list) |
 | Tracked changes integrated | all 30 text paragraphs, with the eight departures listed below |
 | Comments | 31 |
-| Comments resolved in the text | 18 |
-| Comments needing an author decision or new writing | 9 |
+| Comments resolved in the text | 19 |
+| Comments needing an author decision or new writing | 8 |
 | Comments noted, no action needed | 4 |
 
 ## Where the integrated text departs from Patrice's tracked wording
@@ -67,12 +67,12 @@ Status: **Done** = resolved in the text; **Decision** = needs an author decision
 | 27 | Discussion ¶2 | "~300 species" is still pretty large | Decision | Same decision as comment 12. |
 | 28 | Discussion ¶3 | Also cite doi 10.1073/pnas.1803456116 | Done | That is Fournier et al. 2019, *PNAS*, "Predicting future invaders and future invasions"; added as "predicted future invasive species". Check that is the intended use. |
 | 29 | Discussion, last ¶ | Shorten or split the last sentence | Noted | The paragraph Patrice read was already rewritten on 11 November; its last sentence is now shorter. Dan to judge. |
-| 30 | Author contributions | PP: add conceptualization and validation | Decision (Dan) | Current line for PP: data curation, investigation (amphibian case study), writing — review and editing. |
+| 30 | Author contributions | PP: add conceptualization and validation | Done | Added (Dan, 1 December): PP now has conceptualization, data curation, investigation (amphibian case study), validation, writing — review and editing. |
 | 31 | Data availability | Needs an AI statement | Done | Added 30 November. |
 
 Patrice also edited punctuation in one reference-list entry; the list is generated from the bib file, so nothing to do there.
 
 ## Still to do (from this review)
 
-- Decisions 5, 9, 11, 12/27, 20, 24, 26, 30 above.
+- Decisions 5, 9, 11, 12/27, 20, 24, 26 above.
 - Re-render the manuscript once the simulation section is updated; the four new bib entries and the Figure 3 legend fix are in the source but not yet in `ms/ms.docx`.

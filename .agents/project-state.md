@@ -14,10 +14,11 @@ Keep this current — it's the shared "where are we" so nobody re-derives it.
   of non-independence" not added because BACE has no such random effects; one tree per
   imputation run, not every tree). 18 comments resolved in the text (incl. four verified
   references added to `bib/BACE.bib`: Pyšek 2008, Etard 2020, White 2021, Fournier 2019; the
-  Figure 3 duplicated λ legend fixed with `show.legend = FALSE`, verified by rebuild), 9 need
+  Figure 3 duplicated λ legend fixed with `show.legend = FALSE`, verified by rebuild; PP's CRediT
+  roles extended to conceptualization and validation), 8 need
   Dan/Shinichi (Jackson 2017 citation fit; Figure 1 "Repeat sweeps" label, PNG only; Figure 2
   body text reads AI-written; n = 25 scenario; the bias-grows-with-signal sentence; frog
-  image; Discussion simulation paragraph is a stub; PP's CRediT roles), 4 noted. Manuscript
+  image; Discussion simulation paragraph is a stub), 4 noted. Manuscript
   not re-rendered; `ms/ms.docx` is untracked and still the 11 Nov version.
 
 ## 2026-11-22: trimmed campaign complete; segfault cause found and fixed (1.0.6); model-based count interval
