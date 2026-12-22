@@ -13,8 +13,8 @@ cleanly onto the current source.
 | Paragraphs with tracked changes | 31 (30 in the text, 1 in the auto-generated reference list) |
 | Tracked changes integrated | all 30 text paragraphs, with the eight departures listed below |
 | Comments | 31 |
-| Comments resolved in the text | 19 |
-| Comments needing an author decision or new writing | 8 |
+| Comments resolved in the text | 20 |
+| Comments needing an author decision or new writing | 7 |
 | Comments noted, no action needed | 4 |
 
 ## Where the integrated text departs from Patrice's tracked wording
@@ -48,7 +48,7 @@ Status: **Done** = resolved in the text; **Decision** = needs an author decision
 | 8 | How it works ¶2 | The final-phase description is hard to follow | Done | Last two sentences rewritten: the other traits' missing values are filled with their latest draws, the trait's own stay missing, each run keeps its final models and one completed dataset. |
 | 9 | Figure 1 | "Repeat sweeps" is unclear and not in the text; dislikes "sweep" | Decision | The figure is a PNG (`vignettes/figs/bace_workflow_final_phase.png`) with no editable source in the repo. The label should become "Repeat passes" to match the text. Dan has the drawing source? |
 | 10 | Code example | Annotate each argument | Done | One plain comment per argument. |
-| 11 | Figure 2 | Caption and figure text sound AI-written; rephrase manually | Decision (caption done) | Patrice's caption edits applied. The text inside the figure (`vignettes/figs/bace_function_map.svg`) still needs a manual pass; can be done on request. |
+| 11 | Figure 2 | Caption and figure text sound AI-written; rephrase manually | Done | Caption: Patrice's edits applied. Figure text: all 54 labels in `vignettes/figs/bace_function_map.svg` reworded in plain language on 23 December (every function and argument named was checked against BACE 1.0.6) and the PNG regenerated; the manuscript needs a re-render to pick it up. |
 | 12 | Simulation design | n = 100 is high; test ~25 species for small comparative analyses? | Decision (Dan, Shinichi) | The 2026-11 campaign covers n = 100 and 500. An n = 25 or 50 add-on is cheap to run (minutes per dataset), but expect many singular fits at n = 25 with 30% missingness. |
 | 13 | Simulation design | Why did traits with a single observed category occur in simulated data? | Noted | The old generator cut ordinal and categorical traits at fixed cutpoints, which could leave a level empty when phylogenetic signal was high. BACE 1.0.4 cuts at population thresholds and records level counts, so this largely disappears in the 2026-11 campaign; the paragraph will be rewritten with it. |
 | 14 | Simulation design | "the resulting dataset": which one? | Done | Now "the dataset completed by these initial passes". |
@@ -74,5 +74,5 @@ Patrice also edited punctuation in one reference-list entry; the list is generat
 
 ## Still to do (from this review)
 
-- Decisions 5, 9, 11, 12/27, 20, 24, 26 above.
+- Decisions 5, 9, 12/27, 20, 24, 26 above.
 - Re-render the manuscript once the simulation section is updated; the four new bib entries and the Figure 3 legend fix are in the source but not yet in `ms/ms.docx`.

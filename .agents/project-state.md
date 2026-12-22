@@ -15,9 +15,9 @@ Keep this current — it's the shared "where are we" so nobody re-derives it.
   imputation run, not every tree). 18 comments resolved in the text (incl. four verified
   references added to `bib/BACE.bib`: Pyšek 2008, Etard 2020, White 2021, Fournier 2019; the
   Figure 3 duplicated λ legend fixed with `show.legend = FALSE`, verified by rebuild; PP's CRediT
-  roles extended to conceptualization and validation), 8 need
-  Dan/Shinichi (Jackson 2017 citation fit; Figure 1 "Repeat sweeps" label, PNG only; Figure 2
-  body text reads AI-written; n = 25 scenario; the bias-grows-with-signal sentence; frog
+  roles extended to conceptualization and validation; 2026-12-23: the Figure 2 map's 54 labels
+  reworded in plain language in `vignettes/figs/bace_function_map.svg`, PNG regenerated), 7 need
+  Dan/Shinichi (Jackson 2017 citation fit; Figure 1 "Repeat sweeps" label, PNG only; n = 25 scenario; the bias-grows-with-signal sentence; frog
   image; Discussion simulation paragraph is a stub), 4 noted. Manuscript
   not re-rendered; `ms/ms.docx` is untracked and still the 11 Nov version.
 
