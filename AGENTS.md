@@ -60,7 +60,7 @@ pool_posteriors()    stacks per-imputation MCMC chains -> a Monte Carlo approxim
 `bace()` runs all four with auto-retry on non-convergence.
 
 **Type detection** (`R/prep_functions.R::.detect_type`): numeric→gaussian, integer→poisson,
-factor(2)→binary(threshold), factor(≥3)→categorical(multinomial probit), ordered→threshold.
+factor(2)→binary(threshold), factor(≥3)→categorical(multinomial logit, MCMCglmm's categorical family), ordered→threshold.
 `ovr_categorical=TRUE` (default) fits J one-vs-rest binary threshold models per categorical.
 
 **Prediction core** `.predict_bace()` (`R/model_functions.R`): `sample=FALSE` → posterior

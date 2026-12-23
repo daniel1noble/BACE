@@ -42,7 +42,7 @@ per-type (H^2 always; lambda/K for gaussian; D for binary). Or pass
 \code{c("H2","lambda","K","D")}.}
 
 \item{ovr_categorical}{logical; if \code{TRUE}, multinomial variables are fit as
-J binary threshold models (one-vs-rest) instead of a multinomial probit.
+J binary threshold models (one-vs-rest) instead of a multinomial logit.
 Matches BACE's own OVR path.}
 
 \item{nitt, burnin, thin}{integer; MCMC settings. \code{NULL} (default) uses

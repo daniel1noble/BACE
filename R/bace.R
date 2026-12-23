@@ -82,11 +82,11 @@
 #'   categorical models proportionally longer chains.
 #' @param ovr_categorical Logical. If TRUE, categorical variables are modelled using
 #'   one-vs-rest binary threshold MCMCglmm models (J models per variable, one per level)
-#'   instead of a single multinomial probit. Default is FALSE: in the common
+#'   instead of a single multinomial logit. Default is FALSE: in the common
 #'   one-observation-per-species regime the OVR binary models are prone to
 #'   quasi-separation (the phylogenetic variance escapes upward and the
 #'   normalized probabilities become overconfident and jointly incoherent),
-#'   while the single multinomial probit is both better calibrated and faster
+#'   while the single multinomial logit is both better calibrated and faster
 #'   (it avoids the J-fold refit). Set to TRUE only if a specific multinomial
 #'   model mixes too poorly to use (check effective sample sizes first).
 #' @param phylo_signal Logical. If TRUE, run \code{\link{phylo_signal_summary}} for every
@@ -144,7 +144,7 @@
 #'   \item threshold/ordinal (probit): \code{R = list(V = 1, fix = 1)} (latent
 #'     residual fixed at 1); \code{G = list(V = 1, nu = 0.002, alpha.mu = 0,
 #'     alpha.V = 1e4)}.
-#'   \item categorical (multinomial probit, J = n_levels - 1 latent traits):
+#'   \item categorical (multinomial logit, MCMCglmm's \code{categorical} family, J = n_levels - 1 latent traits):
 #'     \code{R = list(V = (I + J)/n_levels, fix = 1)}; \code{G} as threshold but
 #'     J x J; a pseudo-Gelman \code{B} prior on fixed effects
 #'     (\code{V = (1 + pi^2/3) I}).

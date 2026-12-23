@@ -525,7 +525,7 @@
 #' @description One-vs-rest binary fitting for categorical variables.
 #'   Fits J binary threshold MCMCglmm models (one per category level) and
 #'   aggregates predicted probabilities into a normalised probability matrix.
-#'   Binary threshold models mix far better than multinomial probit and are
+#'   Binary threshold models mix far better than the multinomial logit and are
 #'   the recommended path when ovr_categorical = TRUE.
 #' @param data_i Prepared data frame (output of .data_prep)
 #' @param response_var Character name of the categorical response variable
@@ -867,7 +867,7 @@
 					}
 
 					if (sample) {
-					  # Proper posterior-predictive draw for multinomial probit: one
+					  # Proper posterior-predictive draw for the multinomial logit (MCMCglmm's categorical family): one
 					  # MCMC iteration -> per-cell softmax (Amemiya 1981 c^2 correction
 					  # preserved) -> draw a class. A single draw (K = 1); .cat_mode
 					  # over the one-column matrix is a no-op hook.

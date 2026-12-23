@@ -110,7 +110,7 @@
 #'   per-type (H^2 always; lambda/K for gaussian; D for binary). Or pass
 #'   `c("H2","lambda","K","D")`.
 #' @param ovr_categorical logical; if `TRUE`, multinomial variables are fit as
-#'   J binary threshold models (one-vs-rest) instead of a multinomial probit.
+#'   J binary threshold models (one-vs-rest) instead of a multinomial logit.
 #'   Matches BACE's own OVR path.
 #' @param nitt,burnin,thin integer; MCMC settings. `NULL` (default) uses
 #'   type-specific defaults (see Details).
@@ -626,7 +626,7 @@ phylo_signal_summary <- function(
     H2_lo          = NA_real_,  # OVR aggregation: per-level HPDs not pooled
     H2_hi          = NA_real_,
     lambda_nominal_mean = NA_real_,  # OVR path uses per-level threshold fits
-    lambda_nominal_lo   = NA_real_,  # not the multinomial probit; lambda_nominal
+    lambda_nominal_lo   = NA_real_,  # not the multinomial logit; lambda_nominal
     lambda_nominal_hi   = NA_real_,  # is defined only on the joint G_phylo
     R_species_mean = NA_real_,
     R_species_lo   = NA_real_,

@@ -42,10 +42,10 @@
 #'   categorical models proportionally longer chains.
 #' @param ovr_categorical Logical. If TRUE, categorical variables are modelled using
 #'   one-vs-rest binary threshold MCMCglmm models (J models per variable, one per level)
-#'   instead of a single multinomial probit. Default is FALSE: in the common
+#'   instead of a single multinomial logit. Default is FALSE: in the common
 #'   one-observation-per-species regime the OVR binary models are prone to
 #'   quasi-separation (overconfident, jointly incoherent normalized
-#'   probabilities), while the single multinomial probit is both better
+#'   probabilities), while the single multinomial logit is both better
 #'   calibrated and faster. Set to TRUE only if a specific multinomial model
 #'   mixes too poorly to use.
 #' @param priors Optional named list of MCMCglmm prior overrides, one element

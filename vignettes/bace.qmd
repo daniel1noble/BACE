@@ -234,12 +234,12 @@ It's very important to ensure that all variables are correctly classified in the
 | integer with negative values | gaussian | treated as integer-coded continuous |
 | factor with 2 levels | binary | binary threshold (probit) model |
 | ordered factor with ≥ 3 levels | ordinal | ordinal threshold model |
-| unordered factor with ≥ 3 levels | categorical | multinomial probit model |
+| unordered factor with ≥ 3 levels | categorical | multinomial logit model |
 
 Two consequences of these rules deserve emphasis:
 
 - **Integer storage means counts.** A column stored as `integer` whose values are all non-negative is imputed as a Poisson count. If you have an integer-*coded* variable that is really continuous (e.g. body mass recorded to the nearest gram), store it as a double (`as.numeric()`) before running *BACE*. Conversely, true counts must be stored as integers to get the Poisson model.
-- **Unordered factors with ≥ 3 levels get a true multinomial probit model** by default (`ovr_categorical = FALSE`). Setting `ovr_categorical = TRUE` instead fits one-vs-rest binary threshold models per category — this is retained for backwards compatibility, but the multinomial parameterisation is both better calibrated and substantially faster in our simulations, so we recommend the default.
+- **Unordered factors with ≥ 3 levels get a true multinomial logit model** by default (`ovr_categorical = FALSE`). Setting `ovr_categorical = TRUE` instead fits one-vs-rest binary threshold models per category — this is retained for backwards compatibility, but the multinomial parameterisation is both better calibrated and substantially faster in our simulations, so we recommend the default.
 
 If you want to see what *BACE* has classified each variable as, you can inspect the `types` element of any fitted `bace_imp()` or `bace()` object. For example, after running the simple workflow below you can do:
 
