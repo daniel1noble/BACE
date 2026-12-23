@@ -78,7 +78,7 @@ When the true slope was zero, the largest absolute scenario bias for *BACE* was 
 
 Coverage for *BACE* was `r cov_arm_rng("bace", 100)` with 100 species and `r cov_arm_rng("bace", 500)` with 500. For the original data, coverage was `r cov_orc(100)` and `r cov_orc(500)`, respectively. Intervals after imputation were `r wr_orc(100)` and `r wr_orc(500)` times as wide as those for the original data.
 
-Complete-case estimates had little bias (maximum absolute bias `r cc_bias_max`), although coverage fell as low as `r cc_cov_min`. Conditional on $x_1$, none of the masking rules depended on $x_2$. Our simulations therefore do not test the bias that deletion can introduce when inclusion depends on the outcome after accounting for the predictor [@white2010].
+Complete-case estimates had little bias (maximum absolute bias `r cc_bias_max`), although coverage fell as low as `r cc_cov_min`. Conditional on $x_1$, none of the masking rules depended on $x_2$. Our simulations therefore do not test the bias that deletion can introduce when inclusion depends on the outcome after accounting for the predictor [@littlerubin2002].
 
 ::: {custom-style="Table Caption"}
 **Table S2.** Percentage of species retained after deletion, coverage (%) of 95% slope intervals for *BACE* and complete cases, and *BACE* bias when the slope was 0.5. The ratio compares mean interval widths (complete cases divided by *BACE*). We averaged scenario means and ratios using available estimates for each method.
