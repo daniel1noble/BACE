@@ -1,6 +1,53 @@
-# Project state (updated 2026-12-01)
+# Project state (updated 2026-12-23)
 
 Keep this current — it's the shared "where are we" so nobody re-derives it.
+
+## 2026-12-23: manuscript simulation section switched to the 2026-11 campaign; package docs corrected
+
+- **The manuscript now reports Shinichi's campaign** (`ms/ms.qmd`, section "Evaluating the
+  performance of BACE with simulations"): design, measures, results, both figures and the
+  Discussion paragraph are rewritten around `dev/simulation_2026-11/BACE_campaign_results_2026-11/`.
+  Every number in the text and captions is computed in the chunk `sim-results-numbers` from the
+  committed tables (per-dataset recovery and slopes, summary_runs, failures, Shinichi's figure
+  table for per-value coverage), so the text follows the tables. Three design facts that the
+  tables do not carry are measured from the generator with the campaign's own seeds by
+  `dev/simulation_2026-11/design_baselines.R` (200 seeds at n = 100, 50 at n = 500) and
+  committed as `majority_baseline.csv` (accuracy of guessing the commonest category: binary
+  0.55-0.61, ordinal 0.33-0.39, categorical ~0.50, rising with signal for the first two),
+  `count_dispersion.csv` (variance-to-mean ratio medians 78-107 at n = 100 and 163-369 at
+  n = 500 in the correlated regimes at signal 0.9; ~6 with independent traits) and
+  `clade_masking.csv` (38% / 43% of clade species keep one or two observed traits).
+  `simulate_traits()` gained `measure = FALSE` to skip the slow lambda fits (data unchanged).
+- **How it was checked:** four readers extracted the design from the scripts; two finders plus
+  skeptics checked the design text against the code (13 corrections, e.g. BACE's categorical
+  model is a multinomial logit, not probit; warm-up passes run 11,250 iterations; clade give-back
+  leaves species partly observed; regimes are slopes, correlations 0.45 / 0.62); three finders
+  plus skeptics checked the rendered text (numbers recomputed independently, statistics lens,
+  plain-language lens; ~60 upheld points applied, e.g. the Discussion had said the stability
+  check flagged "most" clade datasets, it flagged 43% / 26%; "only when correlated" was false at
+  signal 0.9; the count's own-scale error exceeds the observed spread at every signal; the
+  complete-case arm is unbiased by construction because no mechanism depended on x2 beyond x1).
+- **Headlines as now stated:** 33,590 of 33,750 datasets completed (132 singular, 21 timeouts,
+  7 crashes); per-value coverage continuous 0.925-0.969 (mean 0.951), counts 0.926-0.954 (0.939);
+  slope coverage BACE 0.958 / 0.946, no-missing-data 0.944 / 0.945, complete cases 0.923 / 0.935
+  with intervals 2.2x (random) and 1.4x (driver-dependent) BACE's and unavailable in 22% of
+  n = 100 random-missingness datasets; BACE intervals 1.49x / 1.34x the no-missing-data ones;
+  attenuation of the 0.5 slope 0.021 / 0.026 / 0.037 at n = 100 (4-7%), ~2% at n = 500,
+  largest under random and driver-dependent missingness; stability check passed 83% / 91%
+  (57% / 74% under whole clades; 85% of all flags there); count guard acted in 67 / 76 / 86%
+  of n = 100 datasets by signal, 21 / 41 / 59% at n = 500.
+- **"Multinomial probit" was a misnomer everywhere:** BACE fits MCMCglmm's `categorical`
+  family, a multinomial logit (softmax, logit-scale c2 correction). Corrected in R/ roxygen
+  (bace, bace_imp, bace_final_imp, phylo_signal_summary, model_functions comments), man/,
+  AGENTS.md, README.md and vignettes/bace.qmd (the rendered tutorial index.html still says
+  probit until re-rendered). Suite 2208 / 0 and R CMD check clean after the edits;
+  `.Rbuildignore` now excludes `comments/`.
+- **Still open from the review:** the n = 50 add-on Patrice suggested (proposal sent to Dan);
+  the Abstract still says "available on CRAN" while the availability statement says a
+  submission is in preparation; the per-dataset result files have no public archive yet
+  (placeholder "[Zenodo/OSF DOI to be added]" in the availability statement); the 24-dataset
+  predictive-interval check is cited as a separate check because the campaign kept no fits;
+  how often PGLS lambda was clamped was not recorded.
 
 ## 2026-12-01: Patrice's manuscript review integrated; AI declaration added
 

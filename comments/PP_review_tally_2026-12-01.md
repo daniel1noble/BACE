@@ -13,8 +13,8 @@ cleanly onto the current source.
 | Paragraphs with tracked changes | 31 (30 in the text, 1 in the auto-generated reference list) |
 | Tracked changes integrated | all 30 text paragraphs, with the eight departures listed below |
 | Comments | 31 |
-| Comments resolved in the text | 20 |
-| Comments needing an author decision or new writing | 7 |
+| Comments resolved in the text | 23 |
+| Comments needing an author decision or new writing | 4 |
 | Comments noted, no action needed | 4 |
 
 ## Where the integrated text departs from Patrice's tracked wording
@@ -49,22 +49,22 @@ Status: **Done** = resolved in the text; **Decision** = needs an author decision
 | 9 | Figure 1 | "Repeat sweeps" is unclear and not in the text; dislikes "sweep" | Decision | The figure is a PNG (`vignettes/figs/bace_workflow_final_phase.png`) with no editable source in the repo. The label should become "Repeat passes" to match the text. Dan has the drawing source? |
 | 10 | Code example | Annotate each argument | Done | One plain comment per argument. |
 | 11 | Figure 2 | Caption and figure text sound AI-written; rephrase manually | Done | Caption: Patrice's edits applied. Figure text: all 54 labels in `vignettes/figs/bace_function_map.svg` reworded in plain language on 23 December (every function and argument named was checked against BACE 1.0.6) and the PNG regenerated; the manuscript needs a re-render to pick it up. |
-| 12 | Simulation design | n = 100 is high; test ~25 species for small comparative analyses? | Decision (Dan, Shinichi) | The 2026-11 campaign covers n = 100 and 500. An n = 25 or 50 add-on is cheap to run (minutes per dataset), but expect many singular fits at n = 25 with 30% missingness. |
-| 13 | Simulation design | Why did traits with a single observed category occur in simulated data? | Noted | The old generator cut ordinal and categorical traits at fixed cutpoints, which could leave a level empty when phylogenetic signal was high. BACE 1.0.4 cuts at population thresholds and records level counts, so this largely disappears in the 2026-11 campaign; the paragraph will be rewritten with it. |
+| 12 | Simulation design | n = 100 is high; test ~25 species for small comparative analyses? | Decision (Dan, Shinichi) | The manuscript now says plainly that 100 was the smallest size and what to expect below it (Discussion). An n = 50 add-on (all 27 scenarios, 500 seeds, about 12 min per dataset, 2,700 core-hours) would put a third point on every panel; proposal sent to Dan 23 December. |
+| 13 | Simulation design | Why did traits with a single observed category occur in simulated data? | Done | The paragraph is gone with the old campaign. The new design cuts the ordinal trait at population quartiles, and the Results state the 7 crashes (an ordinal level with no observed species under whole-clade missingness) and the 1.0.6 fix. |
 | 14 | Simulation design | "the resulting dataset": which one? | Done | Now "the dataset completed by these initial passes". |
 | 15 | Coverage paragraph | Too much passive voice | Done | Rewritten in the active voice. |
 | 16 | Reference-values paragraph | Confusing | Done | Rewritten: what the references are, what extra information they use, why they are optimistic. |
-| 17 | Figure 3 | "Really good performance!" | Noted | — |
+| 17 | Figure 3 | "Really good performance!" | Noted | The new Figure 3 compares accuracy with the commonest-category baseline, which tempers this: for the binary and categorical traits BACE beats the baseline only with correlated traits or strong signal. |
 | 18 | Figure 3 | One legend is duplicated | Done | The dashed reference lines added a second λ legend; they are now excluded from the legend (`show.legend = FALSE`). Verified by rebuilding the figure. |
 | 19 | Figure 3 caption | Say what continuous 1 and 2 are, and the numbers for ordinal and categorical | Done | Sentence added to the caption. |
-| 20 | Results | Why is bias larger when phylogenetic signal is higher? | Decision | Needs a sentence. The same pattern is in the 2026-11 campaign (slope attenuation grows from −0.02 to −0.04 with signal at n = 100, and is −0.01 at n = 500), so it is a small-sample effect that shrinks with n. Already on the open list for the Results rewrite. |
+| 20 | Results | Why is bias larger when phylogenetic signal is higher? | Done | Results now give the attenuation (−0.021 / −0.026 / −0.037 at signal 0.3 / 0.7 / 0.9 at n = 100; about −0.01 at n = 500) and the Discussion says what it is consistent with (a finite-sample effect of estimating the imputation models' variance components; absent with independent traits; coverage unaffected) and that the cause is not isolated. |
 | 21 | Bird case study | Give the four categories in brackets | Done | "(solitary; singly or in pairs; pairs or family groups; flocks or colonies)". |
 | 22 | Bird case study | "631 species from 38 entire families": not sure what you mean | Done | Now "all 631 species of 38 families, the latter testing predictions for clades without any records". |
 | 23 | Bird case study | Writing odd; dislikes "hid/hidden" for cross-validation | Done | Rewritten with "treated as missing" and "cross-validated", in the text and the Figure 5 caption. |
 | 24 | Figure 5 | The frog looks AI-generated; replace, or use silhouettes | Decision (Dan) | Inset is `vignettes/figs/treefrog_scientific.png` in panel (b). A PhyloPic silhouette is the easy replacement (check the licence). |
 | 25 | Figure 5 caption | The social-category imputation doesn't seem to work well | Noted | The Discussion already says rare categories were recovered poorly. No change. |
-| 26 | Discussion ¶2 | Add detail and cite the figures | Decision | This paragraph is a stub (ends mid-sentence). To be written from the 2026-11 campaign results. |
-| 27 | Discussion ¶2 | "~300 species" is still pretty large | Decision | Same decision as comment 12. |
+| 26 | Discussion ¶2 | Add detail and cite the figures | Done | Paragraph written from the 2026-11 campaign, citing both simulation figures (23 December). |
+| 27 | Discussion ¶2 | "~300 species" is still pretty large | Done | The sentence is gone; the Discussion now states that 100 species was the smallest size tested and what to expect below it. The add-on in comment 12 would replace that expectation with data. |
 | 28 | Discussion ¶3 | Also cite doi 10.1073/pnas.1803456116 | Done | That is Fournier et al. 2019, *PNAS*, "Predicting future invaders and future invasions"; added as "predicted future invasive species". Check that is the intended use. |
 | 29 | Discussion, last ¶ | Shorten or split the last sentence | Noted | The paragraph Patrice read was already rewritten on 11 November; its last sentence is now shorter. Dan to judge. |
 | 30 | Author contributions | PP: add conceptualization and validation | Done | Added (Dan, 1 December): PP now has conceptualization, data curation, investigation (amphibian case study), validation, writing — review and editing. |
@@ -74,5 +74,5 @@ Patrice also edited punctuation in one reference-list entry; the list is generat
 
 ## Still to do (from this review)
 
-- Decisions 5, 9, 12/27, 20, 24, 26 above.
+- Decisions 5, 9, 12 and 24 above.
 - Re-render the manuscript once the simulation section is updated; the four new bib entries and the Figure 3 legend fix are in the source but not yet in `ms/ms.docx`.

@@ -1,5 +1,16 @@
 # BACE completion roadmap
 
+**2026-12-23 — manuscript simulation section now reports the 2026-11 campaign** (see
+project-state.md). Of the paper decisions listed below: (1) the attenuation sentence is written
+(Results and Discussion, with the mechanism dependence and candidates, cause not isolated);
+(2) the completed-fits caveat is stated, with the stability-check verdicts reported separately;
+(3) the convergence flag is reported as rates by mechanism, with the explicit statement that
+flagged-versus-passed cannot be compared from the summaries; (4) count coverage reports the
+campaign's Rubin interval and cites the 24-dataset predictive check as a separate check;
+(5) the complete-case rule is stated as "an analyst who intends to use every trait" and its
+unbiasedness explained. New open items: the n = 50 add-on (Patrice), the Abstract-vs-availability
+CRAN wording, a public archive for the per-dataset result files.
+
 **2026-11-22 — trimmed campaign COMPLETE (27,000 + 6,750 datasets); BACE 1.0.6.** Headline
 numbers and the full ledger are in `project-state.md`. Two package fixes came out of the run:
 an unobserved factor level no longer crashes MCMCglmm (the 7 `.SEGFAULT` datasets), and
