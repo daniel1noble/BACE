@@ -39,8 +39,10 @@ DRIVER_REL <- 0.35
 #'
 #' @param scenario one row of make_scenarios()
 #' @param seed     replicate seed
+#' @param measure  TRUE (the campaign) also fits the realised lambdas; FALSE skips those slow fits
+#'                 for scripts that only need the data (design_baselines.R). The data are the same.
 #' @return list(truth, tree, aux, realised) -- no missingness yet, that is the next function
-simulate_traits <- function(scenario, seed) {
+simulate_traits <- function(scenario, seed, measure = TRUE) {
 
   ## STEP 1. Who is the response and who are the predictors.
   ##         sim_bace() puts the response first and warns unless the first predictor is gaussian.
@@ -122,10 +124,12 @@ simulate_traits <- function(scenario, seed) {
   ## STEP 5. Measure what we actually got, rather than trusting the settings. Both of these go into
   ##         the results, because both are weaker than the nominal value asks for and the paper
   ##         should report them.
+  ##         measure = FALSE skips the three lambda fits (slow on a 500-tip tree) for scripts that
+  ##         only need the data, such as design_baselines.R; the data themselves are unaffected.
   realised <- list(
-    lambda_x1  = realised_lambda(truth$x1,  sim$tree, truth$Species),
-    lambda_cnt = realised_lambda(truth$cnt, sim$tree, truth$Species),
-    lambda_bin = realised_lambda(as.integer(truth$bin), sim$tree, truth$Species),
+    lambda_x1  = if (measure) realised_lambda(truth$x1,  sim$tree, truth$Species) else NA_real_,
+    lambda_cnt = if (measure) realised_lambda(truth$cnt, sim$tree, truth$Species) else NA_real_,
+    lambda_bin = if (measure) realised_lambda(as.integer(truth$bin), sim$tree, truth$Species) else NA_real_,
     cor_x1_x2  = stats::cor(truth$x1, truth$x2),
     cor_x1_aux = if (scenario$aux_beta > 0) stats::cor(truth$x1, truth$aux) else NA_real_,
     ## how many species each level of the discrete traits actually has, before masking. An

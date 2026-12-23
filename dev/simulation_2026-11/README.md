@@ -95,7 +95,14 @@ that trait's own spread. 0 is perfect; 1 is no better than using the average.
 For counts, the same error on the log(1 + count) scale as well (`zrmse_log`): at strong
 signal the counts span orders of magnitude and a few giants dominate the raw-scale error, so
 the raw number says how the tail came out and the log number how the typical species did.
-For categories, how often the most-imputed category was the right one.
+For categories, how often the most-imputed category was the right one (a tie shares the credit).
+"Chance" for that score is not 1/2, 1/4 or 1/3: the categorical trait has one class holding
+about half the species, so always guessing that class already scores about 0.5.
+`design_baselines.R` measures that baseline for every scenario from the campaign's own generator
+and seeds (`BACE_campaign_results_2026-11/majority_baseline.csv`), and the manuscript's accuracy
+panels draw it as the reference line. The same script records how overdispersed the count trait
+is (`count_dispersion.csv`) and what whole-clade masking leaves partly observed (`clade_masking.csv`),
+so the manuscript's statements about the design are computed, not remembered.
 
 **Did BACE's count cap bite?** BACE caps an imputed count's rate at 3 × the largest observed
 count + 5 to stop runaway draws, and that biases counts down exactly when the hidden counts
@@ -172,6 +179,7 @@ campaign's.
 | `run_one.R` | one dataset end to end — the unit of work |
 | `run_all.sh` | runs `run_one.R` once per dataset |
 | `collect.R` | gathers everything into five CSVs |
+| `design_baselines.R` | three facts about the simulated data from the same generator and seeds: the accuracy of guessing the commonest category, the count trait's overdispersion, and what whole-clade masking leaves partly observed |
 
 ---
 

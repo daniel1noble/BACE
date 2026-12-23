@@ -1,0 +1,3 @@
+"n_species","species_touched_mean","share_fully_hidden_mean","share_one_or_two_observed_mean","share_one_or_two_observed_min","share_one_or_two_observed_max","share_partly_observed_mean","n_seeds"
+100,33.415,0.592705722100121,0.376596582220399,0,0.763157894736842,0.407294277899879,200
+500,169.6,0.533247512323558,0.430056295878175,0.0397350993377483,0.682539682539683,0.466752487676442,50
