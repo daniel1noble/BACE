@@ -221,9 +221,8 @@ pool_mi(fits)
 #| label: sim-results-numbers
 #| echo: false
 #| include: false
-# Every number quoted in this section and in the two figure captions is computed here from the
-# committed result tables of the 2026-11 simulation campaign, so the text updates if the tables
-# are re-collected. Design, code and a plain-language guide: dev/simulation_2026-11/README.md.
+# The main text, figure captions and Supporting Information S1 share these summaries.
+# Design and separate sensitivity checks: dev/simulation_2026-11/README.md.
 # Tables: dev/simulation_2026-11/BACE_campaign_results_2026-11/ (Shinichi Nakagawa, 2026-11-22).
 res_dir <- "../dev/simulation_2026-11/BACE_campaign_results_2026-11"
 rec   <- read.csv(file.path(res_dir, "per_dataset_recovery.csv"))  # one row per dataset x trait
@@ -240,9 +239,9 @@ clmask <- read.csv(file.path(res_dir, "clade_masking.csv"))        # what whole-
 
 # the labels used in the figures and text
 scen_keys <- c("n_species", "phylo_signal", "regime", "mechanism")
-reg_lab   <- c(floor = "independent traits", typical = "correlated traits",
-               good_covariate = "correlated traits\n+ covariate")
-mech_lab  <- c(mcar = "random", mar = "driver-dependent", clade = "whole clades")
+reg_lab   <- c(floor = "slope = 0", typical = "slope = 0.5",
+               good_covariate = "slope = 0.5\n+ covariate")
+mech_lab  <- c(mcar = "random", mar = "driver-dependent", clade = "by clade")
 trait_lab <- c(x1 = "continuous 1", x2 = "continuous 2", cnt = "count", cnt_log = "count (log scale)",
                bin = "binary", ord = "ordinal (4)", cat3 = "categorical (3)")
 covg$trait  <- c("continuous 1" = "x1", "continuous 2" = "x2", "count" = "cnt")[covg$trait]
@@ -250,6 +249,7 @@ covg$regime <- sub("good covariate", "good_covariate", covg$regime)
 
 fmt2 <- function(x) formatC(x, format = "f", digits = 2)
 fmt3 <- function(x) formatC(x, format = "f", digits = 3)
+three_values <- function(x) paste0(x[1], ", ", x[2], " and ", x[3])
 minus <- function(s) gsub("-", "\u2212", s)                      # a real minus sign in prose
 pct  <- function(x, d = 0) formatC(100 * x, format = "f", digits = d)
 rng  <- function(v, f = fmt2) paste0(f(min(v)), "–", f(max(v)))
@@ -273,7 +273,6 @@ n_planned  <- (n_scen / 2) * (reps_small + reps_big)
 n_scored   <- nrow(datasets)
 n_singular <- nrow(fails)
 n_absent   <- n_planned - n_scored - n_singular            # no result file at all (time limit or crash)
-n_distinct <- 2 * 3 * (reps_small + reps_big)              # distinct trees and complete datasets (see the design text)
 base_seeds_100 <- unique(base$n_seeds[base$n_species == 100]); base_seeds_500 <- unique(base$n_seeds[base$n_species == 500])
 pct_fail   <- pct(n_singular / n_planned, 1)
 pct_fail_09_n100 <- pct(sum(grepl("^n100_ps0.9_", fails$id)) / (9 * reps_small), 1)
@@ -282,8 +281,8 @@ m_imp      <- 20                                           # final imputations p
 ## Per-value interval coverage (continuous and count traits)
 cov_cont      <- covg$mean[covg$trait %in% c("x1", "x2")]
 cov_cnt       <- covg$mean[covg$trait == "cnt"]
-cov_cont_rng  <- rng(cov_cont, fmt3); cov_cont_mean <- fmt3(mean(cov_cont))
-cov_cnt_rng   <- rng(cov_cnt, fmt3);  cov_cnt_mean  <- fmt3(mean(cov_cnt))
+cov_cont_rng  <- rng(cov_cont, fmt3)
+cov_cnt_rng   <- rng(cov_cnt, fmt3)
 cov_x1_clade  <- covg$mean[covg$trait == "x1" & covg$mechanism == "clade" & covg$regime != "floor"]
 cov_x1_clade_rng <- rng(cov_x1_clade, fmt3)
 cov_floor_clade_100_rng <- rng(covg$mean[covg$trait %in% c("x1", "x2") & covg$mechanism == "clade" & covg$regime == "floor" & covg$n_species == 100], fmt3)
@@ -294,53 +293,30 @@ num      <- rec[rec$kind == "numeric", ]
 zr_cells <- cell_mean(num, "zrmse")
 zl_cells <- cell_mean(transform(num[num$trait == "cnt", ], trait = "cnt_log"), "zrmse_log")
 zr_x1    <- zr_cells[zr_cells$trait == "x1", ]
-zr_x1_sig <- paste(fmt2(tapply(zr_x1$mean, zr_x1$phylo_signal, mean)), collapse = " / ")
-zr_x1_reg <- paste(fmt2(tapply(zr_x1$mean, factor(zr_x1$regime, names(reg_lab)), mean)), collapse = " / ")
-zr_x1_rng <- rng(zr_x1$mean)
-zr_x1_reg_03 <- paste(fmt2(tapply(zr_x1$mean[zr_x1$phylo_signal == 0.3],
-                                   factor(zr_x1$regime[zr_x1$phylo_signal == 0.3], names(reg_lab)), mean)), collapse = " / ")
 zr_cnt_log_rng  <- rng(zl_cells$mean)
 zr_cnt          <- zr_cells[zr_cells$trait == "cnt", ]
-zr_cnt_raw_sig  <- paste(fmt2(tapply(zr_cnt$mean, zr_cnt$phylo_signal, mean)), collapse = " / ")
-zr_cnt_raw_09   <- rng(zr_cnt$mean[zr_cnt$phylo_signal == 0.9])
+zr_cnt_raw_sig  <- paste(fmt2(tapply(zr_cnt$mean, zr_cnt$phylo_signal, mean)), collapse = ", ")
 zr_cnt_raw_over1 <- sum(zr_cnt$mean > 1)
 # the count on the log scale against the second continuous trait, scenario by scenario
 zl_vs_x2 <- merge(zl_cells[, c(scen_keys, "mean")], zr_cells[zr_cells$trait == "x2", c(scen_keys, "mean")], by = scen_keys, suffixes = c("_cnt_log", "_x2"))
 cnt_log_minus_x2 <- fmt2(mean(zl_vs_x2$mean_cnt_log - zl_vs_x2$mean_x2))
 cnt_log_over1    <- sum(zl_cells$mean > 1)
-# the second continuous trait by regime at weak signal, and the number of species against the regime
-zr_x2 <- zr_cells[zr_cells$trait == "x2", ]
-zr_x2_reg_03 <- paste(fmt2(tapply(zr_x2$mean[zr_x2$phylo_signal == 0.3], factor(zr_x2$regime[zr_x2$phylo_signal == 0.3], names(reg_lab)), mean)), collapse = " / ")
+# Average over the three missingness patterns at weak signal.
 zr_x1_cell <- function(reg, n) fmt2(mean(zr_x1$mean[zr_x1$phylo_signal == 0.3 & zr_x1$regime == reg & zr_x1$n_species == n]))
 
-## Accuracy of the imputed categories, against the commonest-category baseline
+## Accuracy of the imputed categories
 cat_rows  <- rec[rec$kind == "category", ]
 acc_cells <- cell_mean(cat_rows, "accuracy")
-acc_by_sig <- function(tr) paste(fmt2(tapply(acc_cells$mean[acc_cells$trait == tr],
-                                             acc_cells$phylo_signal[acc_cells$trait == tr], mean)), collapse = " / ")
-acc_bin_sig <- acc_by_sig("bin"); acc_ord_sig <- acc_by_sig("ord"); acc_cat_sig <- acc_by_sig("cat3")
-acc_by_mech <- function(tr, me) fmt2(mean(acc_cells$mean[acc_cells$trait == tr & acc_cells$mechanism == me]))
-base_mean  <- tapply(base$majority_share, base$trait, mean)           # over all scenarios
-base_txt   <- paste(fmt2(base_mean[c("bin", "ord", "cat3")]), collapse = " / ")
-base_cat   <- fmt2(base_mean["cat3"])
-base_by_sig <- function(tr) paste(fmt2(tapply(base$majority_share[base$trait == tr], base$phylo_signal[base$trait == tr], mean)), collapse = " / ")
-# accuracy minus the baseline, scenario by scenario (the baseline does not depend on the mechanism)
-gain <- merge(acc_cells, base[, c("n_species", "phylo_signal", "regime", "trait", "majority_share")],
-              by = c("n_species", "phylo_signal", "regime", "trait"))
-gain$gain <- gain$mean - gain$majority_share
-gain_reg <- function(tr, reg) minus(fmt2(mean(gain$gain[gain$trait == tr & gain$regime == reg])))
-gain_reg_rng <- function(tr, reg) minus(rng(gain$gain[gain$trait == tr & gain$regime == reg]))
-gain_sig <- function(tr, reg) minus(paste(fmt2(tapply(gain$gain[gain$trait == tr & gain$regime == reg], gain$phylo_signal[gain$trait == tr & gain$regime == reg], mean)), collapse = " / "))
-gain_mech <- function(tr, me) minus(fmt2(mean(gain$gain[gain$trait == tr & gain$mechanism == me])))
+acc_by_mech <- function(tr, me) pct(mean(acc_cells$mean[acc_cells$trait == tr & acc_cells$mechanism == me]))
 
 ## Downstream slope: the three arms, one row per scenario x arm
 slo$width <- slo$upper - slo$lower
 arm_cells <- aggregate(cbind(covered, bias, width) ~ n_species + phylo_signal + regime + mechanism + arm, slo, mean)
 arm_n     <- aggregate(covered ~ arm + n_species, arm_cells, mean)          # mean over scenarios
-cov_arm   <- function(a, n) fmt3(arm_n$covered[arm_n$arm == a & arm_n$n_species == n])
+cov_arm   <- function(a, n) pct(arm_n$covered[arm_n$arm == a & arm_n$n_species == n], 1)
 cov_arm_rng <- function(a, n) rng(arm_cells$covered[arm_cells$arm == a & arm_cells$n_species == n], fmt3)
-# the no-missing-data reference is the same fit wherever datasets share their complete data
-# (the three mechanisms always; the independent- and correlated-trait regimes too), so count it once
+# Count shared full-data slope errors once across masks and across the two
+# settings that differ only by the added slope (estimates differ, errors coincide).
 orc <- slo[slo$arm == "oracle", ]
 orc$draw <- paste(orc$n_species, orc$phylo_signal, ifelse(orc$regime == "floor", "typical", orc$regime), orc$seed)
 orc <- orc[!duplicated(orc$draw), ]
@@ -350,38 +326,29 @@ w_bace <- arm_cells[arm_cells$arm == "bace", c(scen_keys, "width")]
 w_cc   <- arm_cells[arm_cells$arm == "complete_case", c(scen_keys, "width")]
 w_both <- merge(w_bace, w_cc, by = scen_keys, suffixes = c("_bace", "_cc"))
 w_both$ratio <- w_both$width_cc / w_both$width_bace
-wr <- function(me, n = 100) fmt2(mean(w_both$ratio[w_both$mechanism == me & w_both$n_species == n]))
 cc_declined <- 1 - sum(slo$arm == "complete_case" & slo$n_species == 100 & slo$mechanism == "mcar") /
                    sum(slo$arm == "bace"          & slo$n_species == 100 & slo$mechanism == "mcar")
 cc_declined_pct <- pct(cc_declined)
-cov_mech <- function(a, me, n) fmt3(mean(arm_cells$covered[arm_cells$arm == a & arm_cells$mechanism == me & arm_cells$n_species == n]))
 cc_bias_max   <- fmt3(max(abs(arm_cells$bias[arm_cells$arm == "complete_case"])))
 # BACE's intervals against the no-missing-data intervals (same scenario, same datasets)
 w_orc  <- arm_cells[arm_cells$arm == "oracle", c(scen_keys, "width")]
 w_bo   <- merge(w_bace, w_orc, by = scen_keys, suffixes = c("_bace", "_orc"))
 wr_orc <- function(n) fmt2(mean(w_bo$width_bace[w_bo$n_species == n] / w_bo$width_orc[w_bo$n_species == n]))
 cc_cov_min    <- fmt3(min(arm_cells$covered[arm_cells$arm == "complete_case"]))
-# BACE bias: none when the traits are independent; attenuation when they are correlated
+# Slope bias in the zero and non-zero slope settings
 bb <- arm_cells[arm_cells$arm == "bace", ]
 bace_bias_floor_max <- fmt3(max(abs(bb$bias[bb$regime == "floor"])))
 bias_sig <- function(n) tapply(bb$bias[bb$regime != "floor" & bb$n_species == n], bb$phylo_signal[bb$regime != "floor" & bb$n_species == n], mean)
-bace_bias_100_txt <- minus(paste(fmt3(bias_sig(100)), collapse = " / "))
-bace_bias_500_txt <- minus(paste(fmt3(bias_sig(500)), collapse = " / "))
 bace_bias_100_pct <- paste0(pct(-max(bias_sig(100)) / 0.5), "–", pct(-min(bias_sig(100)) / 0.5))  # smallest to largest attenuation
 bace_bias_500_pct <- pct(-mean(bias_sig(500)) / 0.5)
-bace_width_100    <- fmt2(mean(bb$width[bb$n_species == 100 & bb$regime != "floor"]))
-bace_under_100_txt <- paste(fmt3(-bias_sig(100)), collapse = " / "); bace_under_500_txt <- paste(fmt3(-bias_sig(500)), collapse = " / ")
-# the attenuation by missingness mechanism, in the two regimes with correlated traits
-bias_mech <- function(n) tapply(bb$bias[bb$regime != "floor" & bb$n_species == n], factor(bb$mechanism[bb$regime != "floor" & bb$n_species == n], names(mech_lab)), mean)
-bias_mech_100 <- minus(paste(fmt3(bias_mech(100)), collapse = " / ")); bias_mech_500 <- minus(paste(fmt3(bias_mech(500)), collapse = " / "))
+bace_under_100_txt <- three_values(fmt3(-bias_sig(100)))
+bace_under_500_txt <- three_values(fmt3(-bias_sig(500)))
 
 ## Diagnostics recorded per dataset: stability check and the count-rate guard
 conv_n    <- tapply(runs$bace_converged, runs$n_species, mean)
 conv_100  <- pct(conv_n["100"]); conv_500 <- pct(conv_n["500"])
 conv_clade <- tapply(runs$bace_converged[runs$mechanism == "clade"], runs$n_species[runs$mechanism == "clade"], mean)
 conv_other <- tapply(runs$bace_converged[runs$mechanism != "clade"], runs$n_species[runs$mechanism != "clade"], mean)
-conv_clade_100 <- pct(conv_clade["100"]); conv_clade_500 <- pct(conv_clade["500"])
-conv_other_100 <- pct(conv_other["100"]); conv_other_500 <- pct(conv_other["500"], 1)
 flag_clade_100 <- pct(1 - conv_clade["100"]); flag_clade_500 <- pct(1 - conv_clade["500"])
 flag_other_100 <- pct(1 - conv_other["100"]); flag_other_500 <- pct(1 - conv_other["500"], 1)
 # the share of all flags that fell on whole-clade datasets (weighted by completed datasets)
@@ -395,96 +362,65 @@ conv_min_zr   <- fmt2(zr_x1$mean[zr_x1$n_species == worst$n_species & zr_x1$phyl
                                  zr_x1$regime == worst$regime & zr_x1$mechanism == worst$mechanism])
 conv_min_cov  <- fmt3(bb$covered[bb$n_species == worst$n_species & bb$phylo_signal == worst$phylo_signal &
                                  bb$regime == worst$regime & bb$mechanism == worst$mechanism])
-cap_by_n <- function(n) paste(pct(tapply(runs$any_rate_capped[runs$n_species == n], runs$phylo_signal[runs$n_species == n], mean)), collapse = " / ")
+cap_by_n <- function(n) three_values(paste0(pct(tapply(runs$any_rate_capped[runs$n_species == n], runs$phylo_signal[runs$n_species == n], mean)), "%"))
 cap_100 <- cap_by_n(100); cap_500 <- cap_by_n(500)
 
 ## Realised design quantities and computing time
-lam_x1_txt <- paste(fmt2(tapply(runs$lambda_x1, runs$phylo_signal, mean)), collapse = " / ")
+lam_x1_txt <- three_values(fmt2(tapply(runs$lambda_x1, runs$phylo_signal, mean)))
 cor_typ    <- fmt2(mean(runs$cor_x1_x2[runs$regime != "floor"]))
 wall_min   <- tapply(runs$wall_s, runs$n_species, mean) / 60
 wall_100   <- round(wall_min["100"]); wall_500 <- round(wall_min["500"])
 corehours  <- big(round(sum(runs$wall_s * runs$completed) / 3600, -2))
 # the count trait's overdispersion and what whole-clade masking leaves, from design_baselines.R
 disp_cor <- disp[disp$regime != "floor" & disp$phylo_signal == 0.9, ]
-vmr_cor_100 <- rng(disp_cor$var_to_mean_median[disp_cor$n_species == 100], function(x) formatC(x, format = "d", big.mark = ","))
-vmr_cor_500 <- rng(disp_cor$var_to_mean_median[disp_cor$n_species == 500], function(x) formatC(x, format = "d", big.mark = ","))
+vmr_cor_100 <- rng(disp_cor$var_to_mean_median[disp_cor$n_species == 100], function(x) big(round(x)))
+vmr_cor_500 <- rng(disp_cor$var_to_mean_median[disp_cor$n_species == 500], function(x) big(round(x)))
 max_cor_100 <- rng(disp_cor$max_count_median[disp_cor$n_species == 100], function(x) formatC(x, format = "d", big.mark = ","))
 max_cor_500 <- rng(disp_cor$max_count_median[disp_cor$n_species == 500], function(x) formatC(x, format = "d", big.mark = ","))
 max_cor_largest <- big(max(disp_cor$max_count_largest))
 disp_floor_09 <- disp[disp$regime == "floor" & disp$phylo_signal == 0.9, ]
-vmr_floor_09  <- formatC(mean(disp_floor_09$var_to_mean_median), format = "f", digits = 1); over10_floor_09_100 <- pct(disp_floor_09$share_var_to_mean_over_10[disp_floor_09$n_species == 100])
-clade_partial <- function(n, col = "share_one_or_two_observed_mean") pct(clmask[[col]][clmask$n_species == n])
-clade_touched <- function(n) round(clmask$species_touched_mean[clmask$n_species == n])
+vmr_floor_09  <- formatC(mean(disp_floor_09$var_to_mean_median), format = "f", digits = 1)
+clade_partial <- function(n) pct(clmask$share_one_or_two_observed_mean[clmask$n_species == n])
 
 ## Figure captions
 cap_sim_values <- paste0(
-  "**Accuracy and uncertainty of imputed trait values.** Each point is the mean over the replicate ",
-  "datasets of a scenario (up to ", big(reps_small), " at n = 100 and ", reps_big, " at n = 500), with ±1.96 ",
-  "Monte Carlo standard errors. Colours give the phylogenetic signal and symbols how the values went ",
-  "missing: at random, depending on the fully observed driver variable, or by whole clades. Rows are the ",
-  "three information regimes: independent traits; correlated traits (slope 0.5 from the first continuous ",
-  "trait, realised correlation ", cor_typ, "); and correlated traits + covariate (the same plus a fully ",
-  "observed covariate, slope 0.8). (a) Coverage of *BACE*'s 95% intervals for the removed values of the ",
-  "continuous and count traits (dashed line: 0.95). (b) Standardised root mean squared error (zRMSE) of ",
-  "the mean imputation; the dotted line marks an error equal to the spread of the observed values. ",
-  "Counts are shown on their own scale and on the log(1 + count) scale. (c) Accuracy of the most ",
-  "frequently imputed category; the dotted line is the accuracy of always guessing the commonest ",
-  "category of the full data before any value was removed, averaged over the panel's scenarios (from ",
-  "seeds 1–", base_seeds_100, " of each n = 100 scenario and 1–", base_seeds_500, " of each n = 500 scenario). ",
-  "The ", n_singular + n_absent, " datasets without a result (", n_singular, " failed fits and ", n_absent,
-  " that did not finish) are excluded.")
+  "**Recovery of missing trait values.** (a) Proportion of removed values inside 95% imputation ",
+  "intervals (dashed line at 0.95). (b) Root mean squared error of the mean imputation, divided ",
+  "by the observed standard deviation (dotted line at 1). We scored counts on the original and ",
+  "log(1 + count) scales. (c) Proportion of correct predictions using the most frequently imputed ",
+  "category. Dotted lines show the mean frequency of the most common category before masking in ",
+  "each panel. Rows show the simulated slopes with and without the additional covariate. Points ",
+  "show scenario means ± 1.96 Monte Carlo standard errors.")
 
 cap_sim_downstream <- paste0(
-  "**Downstream inference after imputation.** The phylogenetic generalised least-squares slope of ",
-  "the second continuous trait on the first, estimated from the *BACE*-completed datasets pooled ",
-  "with Rubin's rules [@rubin1987], from the species with no missing value in any trait (complete ",
-  "cases), and from the complete data before any value was removed (no missing data). ",
-  "(a) Bias of the estimate (true slope 0 in the independent-traits regime, 0.5 otherwise; dashed ",
-  "line: zero). (b) Coverage of 95% confidence intervals (dashed line: 0.95). Points, error bars, ",
-  "colours and rows as in @fig-sim-values. The no-missing-data reference does not depend on how the ",
-  "values went missing and is shown once for each combination of number of species, signal and regime, ",
-  "drawn with the circle symbol (which in that column does not mean random missingness); the ",
-  "independent- and correlated-trait regimes are generated from the same random draws and differ only ",
-  "in the slope added to the traits, so their reference fits are identical.")
+  "**Estimates of the relationship between the two continuous traits.** We compared (a) bias ",
+  "and (b) coverage of 95% confidence intervals for the slope of the second trait on the first. ",
+  "Dashed lines mark zero bias and 95% coverage. Complete cases had observations on all six traits. ",
+  "Circles in the no-missing-data column show the common reference for all three missingness ",
+  "patterns. Rows, colours and error bars follow @fig-sim-values.")
 ```
 
 ## Simulation design
 
-We asked three questions of *BACE*: does it recover missing values of every trait type, and are its uncertainty intervals for continuous and count values honest; does it improve on the common practice of deleting species with incomplete records, whether or not the gaps are random; and does a fully observed, correlated covariate rescue imputation when phylogenetic signal is weak. We evaluated *BACE* across `r n_scen` scenarios that crossed the number of species (n = 100 or 500), the phylogenetic signal of the traits (0.3, 0.7 or 0.9), three settings of what else there was to borrow information from (the three information regimes described below), and three mechanisms that created the missing values. Each scenario was replicated with `r big(reps_small)` datasets at n = 100 and `r reps_big` at n = 500, `r big(n_planned)` datasets in all. Replicates are independent within a scenario, but the same seeds were used across the three mechanisms and across the independent- and correlated-trait regimes, which differ only by the slope added to the traits, so the campaign rests on `r big(n_distinct)` distinct trees and complete datasets, each masked in three ways.
+We tested how well *BACE* recovered missing trait values and the relationship between two continuous traits ($x_1$ and $x_2$). We simulated these traits and four others (count, binary, ordinal and unordered categorical) on phylogenies of 100 or 500 species. We varied phylogenetic signal (0.3, 0.7 or 0.9) and the information available from other traits. We set the slope of $x_2$ on $x_1$ to 0 or 0.5 and used the same slope for the count, binary and ordinal traits on their latent scales. In a third scenario, we kept the slope at 0.5 and added a fully observed covariate correlated with $x_1$.
 
-**Simulated data.** Each dataset had one row per species on an ultrametric birth–death tree (`ape::rphylo`; speciation rate 0.8, extinction rate 0.4). We generated six traits and up to two fully observed helper variables with `sim_bace()`, each from a phylogenetic mixed model on its own latent scale, with species-level and residual variances of 1 each for the continuous variables and 0.1 each for the discrete ones, and a phylogenetic variance chosen to give the stated signal (so a variable's own latent variance was $2/(1-\lambda)$ or $0.2/(1-\lambda)$). A continuous trait ($x_1$) had no parent. Five variables were each built from $x_1$ through a regression slope plus their own species-level, phylogenetic and residual effects: a second continuous trait ($x_2$); a count (Poisson with a log link); a binary trait (Bernoulli with a logistic link); a four-level ordinal trait, whose latent value was cut at the population quartiles of its distribution (including the part inherited from $x_1$) so that each level held a quarter of the species in expectation; and a continuous "driver" variable (slope 0.35) that governed the driver-dependent missingness described below. A three-level unordered categorical trait was generated last, from all of the other variables (the driver and, where present, the covariate included), each with slope 0.4 in a multinomial logit model. The same slopes applied to both non-reference classes, so the other variables separated the first class from the other two, and those two classes differed only through their own phylogenetic, species-level and residual effects. The phylogenetic signal of a variable is the share of its own latent variance that is phylogenetic, which is Pagel's λ for a continuous trait (the realised λ of $x_1$ averaged `r lam_x1_txt` at signal 0.3 / 0.7 / 0.9); on the observed scale the signal of the discrete traits is lower, because the sampling step that turns a latent value into a category or a count adds non-phylogenetic noise. Because the count's latent variance, most of it inherited from $x_1$ through the slope, scales with $1/(1-\lambda)$, counts in the two regimes with correlated traits were strongly overdispersed at signal 0.9 (median variance-to-mean ratio `r vmr_cor_100` at n = 100 and `r vmr_cor_500` at n = 500, with the largest count in a dataset typically `r max_cor_100` and `r max_cor_500` and at most `r max_cor_largest`), whereas with independent traits the ratio was typically below ten (median `r vmr_floor_09`, exceeding ten in `r over10_floor_09_100`% of datasets at n = 100): a demanding count trait rather than an artefact.
+We removed about 30% of trait values either at random, according to a fully observed variable (the driver), or in clusters of related species. We used *BACE* to generate `r m_imp` completed datasets. For continuous traits and counts, we measured prediction error and how often 95% intervals contained the removed values. For categorical traits, we scored how often the most frequently imputed category was correct.
 
-**Three information regimes.** In the *independent traits* regime the slope from $x_1$ to $x_2$, the count, the binary and the ordinal trait was zero, so the phylogeny was almost the only source of information about a missing value of those four traits. Two relationships were present in every regime: the driver was related to $x_1$ (slope 0.35, correlation 0.33), and the categorical trait was generated from every other variable, so missing values of $x_1$ and above all of the categorical trait could still be predicted in part from the other variables. In the *correlated traits* regime the slope was 0.5 (population correlation 0.45, realised `r cor_typ` between $x_1$ and $x_2$), which is the ordinary situation in comparative data. The *correlated traits + covariate* regime added a fully observed continuous covariate generated from $x_1$ with slope 0.8 (population correlation 0.62) and available to every imputation model, standing in for a well-measured trait such as body size.
-
-**Missing data.** We removed 30% of the values of each of the six traits (the helper variables were never masked) in three ways: completely at random (exactly 30% of each trait); dependent on the fully observed driver variable (each value missing with a probability that was logistic in the standardised driver, odds ratio 3 per standard deviation, calibrated so that 30% were missing on average); or by whole clades: randomly chosen clades, each holding 5–15% of the species, lost all six traits one clade at a time until at least 30% of all values were hidden, and the excess over 30% was then un-hidden one cell at a time at random from all hidden cells, so about `r clade_partial(100)`% of the species in the chosen clades at n = 100, and `r clade_partial(500)`% at n = 500, kept one or two observed traits (a share that varied from `r clade_partial(100, "share_one_or_two_observed_min")`% to `r clade_partial(100, "share_one_or_two_observed_max")`% between datasets at n = 100). Because the driver was fully observed and included in every imputation model, the second mechanism is missing at random in the sense required by multiple imputation. The third is the hardest case for phylogenetic imputation, because the close relatives one would borrow from are the ones that are missing, though, because clades were chosen at random without regard to any trait value, it is still ignorable; whole parts of the tree have then gone almost unsampled.
-
-**Imputation.** We ran `bace()` with one imputation model per trait, containing the other five traits and the helper variables as predictors and a phylogenetic random intercept, with the package defaults otherwise: Gaussian models for the continuous traits, a Poisson model with a log link for the count, probit threshold models for the binary and ordinal traits and a multinomial logit model (*MCMCglmm*'s `categorical` family) for the categorical trait, each with *BACE*'s default priors (parameter-expanded priors on the random effects; see the package documentation). The chained phase made seven passes of point imputation; *m* = `r m_imp` final runs each made three passes of posterior-predictive updates and kept one completed dataset. In the chained phase, and in the last pass of every final run, each model used 50,000 MCMC iterations with a burn-in of 10,000 and thinning of 25 (1,600 retained draws). The first two passes of each final run, whose fits are discarded once they have refreshed the values the next model conditions on, kept the same burn-in and thinning but ran only 11,250 iterations (50 retained draws). Automatic retries after a failed stability check (`assess_convergence()`, the chained-equations convergence diagnostic described above, which tests whether the imputed values have stopped changing between passes) were switched off to bound computation; the verdict of the check was recorded for each dataset and is reported below. *BACE*'s default guard on counts was left on: it caps the expected value (the Poisson rate) of an imputed count at three times the largest observed count plus five, so that an excursion of the MCMC chain cannot produce an absurdly large count.
-
-**Comparison.** For each dataset we estimated the phylogenetic generalised least-squares (PGLS) slope of $x_2$ on $x_1$, whose true value is 0 in the independent-traits regime and 0.5 otherwise, in three ways: from the complete data before any value was removed, the best any method could do (*no missing data*); from the species with no missing value in any of the six traits, provided at least 10 remained (*complete cases*), which is the deletion rule of an analyst who intends to use every trait; and from the `r m_imp` *BACE*-completed datasets, pooled with Rubin's rules [@rubin1987]. The PGLS used `nlme::gls` with `ape::corPagel`, estimating Pagel's λ by restricted maximum likelihood. Because the optimiser is unconstrained, up to three starting values were tried and the first estimate inside [0, 1] was kept; if every start strayed outside [0, 1] the model was refitted with λ fixed at the nearer bound, and if no start gave a finite estimate the bound with the higher restricted likelihood was used; how often this was needed was not recorded. Intervals for the two single-dataset fits (no missing data, complete cases) used a *t* distribution with degrees of freedom equal to the number of species in that fit minus 2. The pooled estimates used Rubin's [-@rubin1987] degrees of freedom without the Barnard–Rubin small-sample correction [@barnard1999], which would have made *BACE*'s intervals slightly wider, so *BACE*'s coverage is, if anything, understated.
-
-**Performance measures.** We compared imputed values with the values removed. For continuous and count traits we used the standardised root mean squared error of the mean imputation,
-
-$$
-\mathrm{zRMSE}
-= \frac{1}{s_{\mathrm{obs}}}
-\sqrt{\frac{1}{H}\sum_{i=1}^{H}(\bar{y}_i-y_i)^2},
-$$
-
-where $H$ is the number of removed values, $y_i$ is the true value, $\bar{y}_i$ is its mean across the *m* imputations, and $s_{\mathrm{obs}}$ is the standard deviation of the trait's observed values. Zero means exact recovery and one means an error as large as the observed spread. Counts were also scored on the log(1 + count) scale, by applying the same formula to $\log(1+\bar{y}_i)$ and $\log(1+y_i)$ with $s_{\mathrm{obs}}$ replaced by the standard deviation of $\log(1+y)$ over the observed values; on this scale a few very large counts no longer dominate. For discrete traits we recorded accuracy, the proportion of removed values whose most frequently imputed category was the true one (when *k* categories tied for most frequent, the value scored 1/*k* if its true category was among them), and compared it with the accuracy of always guessing the commonest category of the full data before any value was removed (on average `r base_txt` for the binary, ordinal and categorical traits; well above one third for the categorical trait because its classes are unbalanced). We assessed uncertainty by coverage. For continuous and count traits this was the proportion of removed values inside *BACE*'s default 95% interval, $\bar{y}_i \pm t_{m-1,0.975}\sqrt{1+1/m}\;s_i$, where $s_i$ is the standard deviation of the *m* imputed values (`get_imputation_intervals()`). For the downstream slope it was the proportion of datasets whose 95% interval contained the true slope, reported together with the bias of the estimate and the width of the interval. All summaries are means over the replicate datasets of a scenario, with Monte Carlo standard errors.
-
-**Software.** The campaign ran on a Linux computing cluster with one core per dataset, in R 4.5.0 with *BACE* 1.0.4, *MCMCglmm* [@hadfield2010jss], *ape* [@paradis2019] and *nlme* [@pinheiro2025]. Fitting took about `r wall_100` minutes per dataset at n = 100 and `r wall_500` minutes at n = 500, roughly `r corehours` core-hours in all. The campaign used *BACE* 1.0.4; the two changes it prompted, in version 1.0.6 (an ordinal level with no observed species is left out of that model instead of crashing it, and `get_imputation_intervals(method = "predictive")`), do not alter the imputations measured here, and version 1.0.5 made the count guard an option with the same default. Every completed dataset's result file records the R version, platform and package versions it was made with, and the code for every step, with a plain-language guide, is in the package repository (`dev/simulation_2026-11/`).
+We then estimated the slope of $x_2$ on $x_1$ by phylogenetic generalised least squares and pooled estimates across imputations using Rubin's rules [@rubin1987]. We assessed bias, interval width and coverage, comparing these results with analyses of the original data and of species with observations on all six traits (complete cases). [Supporting Information S1](#sim-supplement) gives the full design, scoring methods and diagnostics.
 
 ## Simulation results
 
-`r big(n_scored)` of the `r big(n_planned)` datasets completed. `r n_singular` (`r pct_fail`%) failed inside *MCMCglmm* with singular mixed-model equations, all at signal 0.7 or 0.9 and nearly all at n = 100 (`r pct_fail_09_n100`% of the n = 100 datasets at signal 0.9). A further `r n_absent` produced no result: 21 exceeded the cluster's time limit and 7 crashed inside *MCMCglmm* because an ordinal level had no observed species under whole-clade missingness (*BACE* 1.0.6 now leaves such a level out of that model instead). The results below therefore describe the `r big(n_scored)` completed fits, whether or not their stability check passed (the check's verdicts are reported under Diagnostics).
+*BACE* completed `r big(n_scored)` of `r big(n_planned)` runs across `r n_scen` scenarios. We included all completed runs, even when the chained imputations failed the stability check.
 
-**Imputed values and their uncertainty** (@fig-sim-values). *BACE*'s 95% intervals for the continuous traits contained the removed value in `r cov_cont_rng` of cases across scenarios (mean `r cov_cont_mean`), and for counts in `r cov_cnt_rng` (mean `r cov_cnt_mean`). The deviations from 0.95 exceed Monte Carlo error (about `r mcse_cov_cell` per scenario) in half the scenarios: intervals were slightly too wide at n = 100 when whole clades were missing and the traits were independent (`r cov_floor_clade_100_rng`), and slightly too narrow for the first continuous trait when whole clades were missing in the two regimes with correlated traits (`r cov_x1_clade_rng`), the lowest coverage in the campaign. The under-coverage for counts appears to come from the shape of the default interval, which is symmetric on the count scale: in a separate check on 729 removed counts from 24 datasets of this design (the campaign did not keep its fitted models) it contained 0.93 of all removed counts but only 0.76 of counts above 20, whereas quantiles of the fitted models' own posterior-predictive draws contained 0.99 and 0.92, conservative overall as the quantiles of a discrete predictive distribution are. *BACE* (version 1.0.6 onwards) provides that interval through `get_imputation_intervals(method = "predictive")`.
+**Recovery of missing values.** Stronger phylogenetic signal improved predictions of both continuous traits (@fig-sim-values). When signal was weak (0.3), correlated traits improved predictions of $x_1$ more than a fivefold increase in sample size. With 100 species, the standardised root mean squared error fell from `r zr_x1_cell("floor", 100)` to `r zr_x1_cell("typical", 100)` when the slope increased from 0 to 0.5. Adding the fully observed covariate reduced the error further to `r zr_x1_cell("good_covariate", 100)`. With 500 species and a slope of zero, the error was still `r zr_x1_cell("floor", 500)`.
 
-Recovery of the continuous traits improved with phylogenetic signal (zRMSE of $x_1$ averaged `r zr_x1_sig` at signal 0.3 / 0.7 / 0.9), with the information available from other variables (`r zr_x1_reg` in the independent traits, correlated traits and correlated traits + covariate regimes) and with the number of species (@fig-sim-values b). What there was to borrow from mattered more than the number of species: at signal 0.3, correlated traits and a covariate cut the zRMSE of $x_1$ from `r zr_x1_cell("floor", 100)` to `r zr_x1_cell("good_covariate", 100)` at n = 100, whereas going from 100 to 500 species with independent traits cut it only to `r zr_x1_cell("floor", 500)`. The covariate was directly related to $x_1$ but only indirectly to $x_2$, which gained far less from it (zRMSE at signal 0.3: $x_1$ `r zr_x1_reg_03`, $x_2$ `r zr_x2_reg_03` across the three regimes). On the log scale the count's error was closer to that of the continuous traits (zRMSE `r zr_cnt_log_rng`, improving with signal and with n) but still larger than the second continuous trait's in every scenario (by `r cnt_log_minus_x2` on average) and above the observed spread in `r cnt_log_over1` of `r n_scen` scenarios, chiefly at n = 100 under whole-clade and driver-dependent missingness; on its own scale the count's error exceeded the observed spread in most scenarios at every signal (scenario means `r zr_cnt_raw_sig` at signal 0.3 / 0.7 / 0.9) and was largest at signal 0.9 (`r zr_cnt_raw_09`), where a few very large removed counts dominate the error. For the discrete traits, accuracy rose with signal (`r acc_bin_sig` for the binary, `r acc_ord_sig` for the ordinal and `r acc_cat_sig` for the categorical trait at signal 0.3 / 0.7 / 0.9; @fig-sim-values c), but for the binary and ordinal traits so did the commonest-category baseline (binary `r base_by_sig("bin")`, ordinal `r base_by_sig("ord")`; the categorical baseline stayed at about `r base_cat`, `r base_by_sig("cat3")`), because strong phylogenetic signal makes the categories within a dataset more unbalanced. What matters is the margin over that baseline, and it depended on what there was to borrow from. With independent traits, *BACE* fell short of the baseline at weak signal and beat it clearly only at strong signal (margin at signal 0.3 / 0.7 / 0.9: binary `r gain_sig("bin", "floor")`, categorical `r gain_sig("cat3", "floor")`, ordinal `r gain_sig("ord", "floor")`); scored by the most frequent of 20 draws, a model with no information is expected to fall 0.03–0.05 below the baseline, so the weak-signal margins are what no information looks like. With correlated traits the margin grew with signal (ordinal `r gain_sig("ord", "typical")`, categorical `r gain_sig("cat3", "typical")` at signal 0.3 / 0.7 / 0.9), and the covariate added more (ordinal `r gain_sig("ord", "good_covariate")`, categorical `r gain_sig("cat3", "good_covariate")`, binary `r gain_sig("bin", "good_covariate")`). At moderate and strong signal the binary trait gained least in every regime (at weak signal all margins were within a few hundredths of zero), because the Bernoulli sampling step leaves it the weakest signal on the observed scale. Whole-clade missingness lowered the margin for all three (for example `r gain_mech("ord", "clade")` for the ordinal trait against `r gain_mech("ord", "mcar")` under random missingness), because a species whose whole clade is missing has no observed relatives to borrow from.
+On average, 95% intervals contained `r pct(mean(cov_cont), 1)`% of the missing continuous values and `r pct(mean(cov_cnt), 1)`% of the missing counts. Large counts were difficult to predict, especially at strong phylogenetic signal.
 
-**Downstream inference** (@fig-sim-downstream). Pooled *BACE* estimates of the slope contained the true value in `r cov_arm("bace", 100)` of datasets at n = 100 (scenario range `r cov_arm_rng("bace", 100)`; Monte Carlo SE of a scenario's coverage 0.007 at n = 100 and 0.014 at n = 500) and `r cov_arm("bace", 500)` at n = 500 (`r cov_arm_rng("bace", 500)`), slightly above the no-missing-data reference at n = 100 (`r cov_orc(100)`) and equal to it at n = 500 (`r cov_orc(500)`); *BACE*'s intervals were `r wr_orc(100)` times as wide as the no-missing-data intervals at n = 100 and `r wr_orc(500)` times at n = 500. Complete-case analysis covered less (`r cov_arm("complete_case", 100)` and `r cov_arm("complete_case", 500)`; lowest scenario `r cc_cov_min`), and at n = 100 its intervals were `r wr("mcar")` times as wide as *BACE*'s under random missingness and `r wr("mar")` times under driver-dependent missingness; with six traits each 30% missing at random only about 12 species in 100 were complete, and the analysis could not be run at all in `r cc_declined_pct`% of those datasets. When whole clades were missing, two thirds of the species remained complete, and the complete-case intervals were narrower than *BACE*'s (`r wr("clade")` times their width) but covered less (`r cov_mech("complete_case", "clade", 100)` against `r cov_mech("bace", "clade", 100)` at n = 100). Complete-case slopes were close to unbiased under all three mechanisms (|bias| ≤ `r cc_bias_max`): in this design the cost of deletion appeared as lost precision and under-coverage rather than as bias. This is expected: in none of the mechanisms did missingness depend on $x_2$ beyond what $x_1$ explains (the driver is related to $x_1$ only, and clades were chosen without regard to trait values), and complete-case regression is unbiased under such selection [@white2010]; our design therefore does not test the situation in which deletion biases a slope, missingness that depends on the outcome or on the unobserved values themselves. *BACE* was unbiased when the traits were independent (|bias| ≤ `r bace_bias_floor_max`), but when they were correlated it underestimated the true slope of 0.5 at n = 100 by `r bace_under_100_txt` at signal 0.3 / 0.7 / 0.9 (bias `r bace_bias_100_txt`; `r bace_bias_100_pct`% of the slope, against an interval about `r bace_width_100` wide), shrinking to `r bace_under_500_txt` (about `r bace_bias_500_pct`%) at n = 500. The attenuation was smaller when whole clades were missing than when values were missing at random or depended on the driver (bias `r bias_mech_100` at n = 100 and `r bias_mech_500` at n = 500 for random, driver-dependent and whole-clade missingness), that is, it was largest under the mechanisms in which one trait of a pair is often observed while the other is imputed. Coverage stayed within Monte Carlo error of nominal: a shift of this size relative to the interval width costs under one percentage point of coverage, less than the replicates can resolve.
+For all three categorical traits, accuracy increased with phylogenetic signal. At weak signal and a slope of zero, accuracy was close to or below the frequency of the most common category in the original data (Table S1). Accuracy also fell when gaps clustered in clades. For example, *BACE* correctly predicted `r acc_by_mech("ord", "mcar")`% of missing ordinal values under random missingness and `r acc_by_mech("ord", "clade")`% when gaps clustered in clades.
 
-**Diagnostics.** The stability check on the chained imputations passed (that is, the imputed values had settled) in `r conv_100`% of datasets at n = 100 and `r conv_500`% at n = 500. Most failures of the check (`r clade_flag_share`% of them) arose when whole clades were missing (passed in `r conv_clade_100`% and `r conv_clade_500`% of those datasets, against `r conv_other_100`% and `r conv_other_500`% under the other two mechanisms), where whole groups of species have no observed relatives and their imputed values keep moving between passes. Whether the check singled out the datasets whose imputations were worse cannot be judged from these summaries, which pool flagged and passed datasets. Across the whole-clade scenarios the per-value intervals for $x_1$ were slightly too narrow (`r cov_x1_clade_rng`) and, at n = 100, the slope intervals slightly too wide (`r cov_mech("bace", "clade", 100)`), but downstream inference stayed valid: in the scenario where the check passed least often (`r conv_min`% of datasets; n = 500, signal 0.3, correlated traits, whole clades) slope coverage was `r conv_min_cov` and the zRMSE of $x_1$ `r conv_min_zr`. The guard on imputed counts acted in `r cap_100`% of datasets at n = 100 and `r cap_500`% at n = 500 (signal 0.3 / 0.7 / 0.9); switching it off in a paired rerun of the ten most affected datasets made four of the ten fits fail and the remaining six worse on every count measure, so it was kept.
+**Recovery of the trait relationship.** After imputation, 95% confidence intervals contained the true slope in `r cov_arm("bace", 100)`% of runs with 100 species and `r cov_arm("bace", 500)`% with 500 species, averaged across scenarios (@fig-sim-downstream). Coverage for complete cases was `r cov_arm("complete_case", 100)`% and `r cov_arm("complete_case", 500)`%, respectively. When the true slope was 0.5, *BACE* underestimated it by `r bace_bias_100_pct`% at 100 species and by about `r bace_bias_500_pct`% at 500.
+
+Complete-case estimates showed little bias, but random gaps left only about 12 of 100 species with all six traits. We omitted the complete-case analysis in `r cc_declined_pct`% of these runs because fewer than ten species remained. When we fitted the complete-case model, its intervals were more than twice as wide as *BACE*'s on average. When gaps clustered in clades, about two thirds of species remained complete and complete-case intervals were slightly narrower.
 
 ```{r}
 #| label: fig-sim-values
@@ -498,7 +434,7 @@ Recovery of the continuous traits improved with phylogenetic signal (zRMSE of $x
 suppressMessages({ library(ggplot2); library(patchwork) })
 
 sig_cols  <- c("0.3" = "#440154", "0.7" = "#31688e", "0.9" = "#35b779")
-mech_shp  <- c(random = 16, "driver-dependent" = 17, "whole clades" = 15)   # the names in mech_lab
+mech_shp  <- c(random = 16, "driver-dependent" = 17, "by clade" = 15)   # the names in mech_lab
 sim_theme <- theme_classic(base_size = 10) +
   theme(panel.border = element_rect(fill = NA, colour = "black"), strip.background = element_blank(),
         legend.position = "bottom", panel.spacing.x = grid::unit(4, "pt"))
@@ -779,11 +715,15 @@ case_studies_figure
 
 No imputation tools provide opportunities to combine phylogenetic covariance, phylogenetic uncertainty, repeated observations, diverse trait types and multiple imputation to allow comparative biologists to deal with missing trait data [@goolsby2017; @stekhoven2012; @vanbuuren2011; @gendre2024] (@tbl-software). We developed Bayesian Augmentation by Chained Equations (*BACE*) to bring these features into one workflow. The *BACE* R package fits phylogenetic mixed models for continuous, count and categorical traits, accounts for repeated observations within species, and propagates imputation and phylogenetic uncertainty into downstream analyses. Users can analyse the fitted trait models directly or fit separate analysis models to the completed datasets. Our approach provides a robust and flexible solution to address significant gaps in comparative biology for missing trait data.
 
-Our simulations show that *BACE* recovers missing values of every trait type and, for the continuous and count traits, reports honest uncertainty about them across a wide range of conditions (@fig-sim-values), and that analyses of the completed data have the same coverage as analyses of the complete data, with intervals about 1.3–1.5 times as wide and, at n = 100, the small attenuation discussed below (@fig-sim-downstream). Three results have practical consequences. First, what *BACE* can borrow from matters more than the number of species: at weak phylogenetic signal, correlated traits and a fully observed covariate together cut the error of the imputed first continuous trait by about a third (zRMSE of $x_1$ `r zr_x1_reg_03` in the independent traits, correlated traits and correlated traits + covariate regimes), whereas five times as many species cut it by less than a tenth; the second continuous trait, related to the covariate only through the first, gained far less. For the discrete traits *BACE* beat the commonest-category baseline at weak and moderate signal only when there were correlated traits to borrow from, and at strong signal the phylogeny alone lifted the ordinal and categorical traits 0.1 or more above it but the binary trait hardly at all. Users should therefore include correlated, well-measured traits in the imputation models, expect little from the phylogeny alone when signal is weak, and little at any signal for a binary trait. Second, deleting incomplete species costs more than it is usually credited with: with six traits each 30% missing at random, only about one species in eight remained, the intervals were more than twice as wide as *BACE*'s, and sometimes the analysis could not be run at all. Third, when whole clades are missing, which no method can fully remedy, *BACE*'s slope intervals still covered the truth (if anything too often at n = 100), though its intervals for the removed values of the first continuous trait were slightly too narrow, accuracy for the discrete traits fell, and its stability check flagged `r flag_clade_100`% of such datasets at n = 100 and `r flag_clade_500`% at n = 500, against `r flag_other_100`% and `r flag_other_500`% under the other mechanisms, which is the right warning. One systematic effect deserves a note. At n = 100, pooled *BACE* estimates of the slope between two correlated traits were attenuated by `r bace_bias_100_pct`%, growing with phylogenetic signal, and the attenuation shrank to about `r bace_bias_500_pct`% at n = 500. It was largest under the mechanisms in which one trait of a pair is often observed while the other is imputed, and the intervals still covered the true value. We have not isolated its cause; a slightly weakened conditional relation in the small-sample imputation models, which would act like measurement error in the predictor, and the short warm-up passes of the final phase are candidates we have not tested. Users of small datasets should regard slopes between imputed traits as attenuated by a few per cent. Our smallest datasets had 100 species, larger than many comparative datasets. At smaller sizes we expect wider intervals and more frequent singular model fits (already `r pct_fail_09_n100`% at n = 100 with strong signal), and we recommend a short pilot on the user's own tree size, which `sim_bace()` makes straightforward.
+Our simulations show why the choice of predictors matters. At weak phylogenetic signal, adding a covariate correlated with $x_1$ improved predictions of $x_1$ but made little difference to $x_2$, which was only indirectly related to the covariate (@fig-sim-values). Users should therefore prioritise well-measured predictors that are closely related to the missing trait.
+
+Imputation accuracy declined when missing values were concentrated within clades, limiting the information available from closely related species. We observed a similar pattern in our bird example. Accuracy in predicting social grouping, averaged across categories, fell from 54% when we withheld observations from randomly selected species to 36% when we withheld observations from entire families (@fig-case-studies d). Users should therefore consider the phylogenetic distribution of missing data when validating their imputations.
+
+Retaining species through imputation improved the precision of estimated trait relationships when gaps were scattered across species (@fig-sim-downstream). The size of this benefit depends on which traits an analyst requires for inclusion. With 30% of values missing independently in each trait, we expect about 12% of species to have all six traits ($0.7^6$), but 49% to have both traits used in the regression ($0.7^2$). Our comparison used the stricter rule. Although coverage was close to 95%, *BACE* tended to underestimate the positive slope in smaller datasets. We recommend using `sim_bace()` to assess this bias for a given study design, particularly for datasets with fewer than 100 species, which we did not test.
 
 Using two case studies, we show how *BACE* can broaden comparative analyses. In the amphibian example [@pottier2025], we estimated thermal tolerance ($CT_{max}$) globally despite missing observations for nearly 90% of species, including those that are rare, threatened, difficult to sample or poorly understood. These biologically informed estimates cannot replace empirical measurements [@molinavenegas2026], but they can support vulnerability assessments of data-deficient species and help identify species and regions at risk under climate warming [@pottier2025]. Phylogenetic imputation has similarly filled gaps in vital rates for demographic analyses of poorly sampled birds [@james2021], estimated extinction risk in data-deficient species [@gonzalezdelpliego2019], predicted future invasive species [@fournier2019] and guided conservation priorities [@dinnage2020; @cardillo2023]. In the bird case study, we extend these applications to the ecology and evolution of group living. Imputing social grouping for >4,000 data-deficient species lets us compare behaviour and wing morphology across the bird phylogeny while retaining uncertainty about unobserved behaviour [@tobias2022; @sekercioglu2025]. Such comparisons can help us address fundamental questions, such as whether wing pointedness, a proxy for dispersal ability [@sheard2020], differs between solitary species and those living in social groups, after accounting for body mass and shared ancestry. Extending both the imputation and analysis models would allow us to ask whether this relationship varies geographically or between migratory and resident species, and whether similar patterns recur across distantly related lineages.
 
-*BACE* provides flexible and robust approaches to deal with missing trait data but there are limitations. First, Bayesian approaches are computationally demanding. For example, the full amphibian imputation (5,203 species) took ~`r round(ctmax_hours_txt)` hours of computation, and the bird imputation (10,563 species) ~`r round(bird_hours_txt)` hours, on a standard desktop computer. However, parallelising imputation runs and model fitting, particularly the final imputation runs (the `n_cores` argument of `bace()`), will shorten runtime. Second, given models are fitted using Bayesian methods, priors and MCMC chain settings (iterations, burnin and thinning) will likely need to be adjusted depending on the trait being imputed. Short test runs prior to a full *BACE* imputation can help overcome MCMC chain mixing issues and should be attempted as a starting point. Finally, imputation accuracy depends on information from related species and correlated traits [@molinavenegas2026]. Stronger phylogenetic signal improved recovery of every trait type in our simulations, but for the discrete traits part of the rise in raw accuracy came from the categories becoming more unbalanced rather than from better prediction; the gain over simply guessing the commonest category was modest unless correlated traits were available, and smallest for the binary trait. Auxiliary (correlated) traits become especially important when phylogenetic signal is weak. However, even with phylogenetic information, *BACE* recovered rare categories poorly in our bird example. Users should therefore identify trait categories and clades with few observations and more carefully validate predictions for these groups.
+*BACE* provides flexible and robust approaches to deal with missing trait data but there are limitations. First, Bayesian approaches are computationally demanding. For example, the full amphibian imputation (5,203 species) took ~`r round(ctmax_hours_txt)` hours of computation, and the bird imputation (10,563 species) ~`r round(bird_hours_txt)` hours, on a standard desktop computer. However, parallelising imputation runs and model fitting, particularly the final imputation runs (the `n_cores` argument of `bace()`), will shorten runtime. Second, given models are fitted using Bayesian methods, priors and MCMC chain settings (iterations, burnin and thinning) will likely need to be adjusted depending on the trait being imputed. Short test runs prior to a full *BACE* imputation can help overcome MCMC chain mixing issues and should be attempted as a starting point. Finally, imputation accuracy depends on information from related species and correlated traits [@molinavenegas2026]. In our simulations, the most common binary and ordinal categories became more frequent as phylogenetic signal increased. Raw accuracy alone can therefore overstate how much the phylogeny improves predictions. In the bird example, *BACE* recovered rare categories poorly. Users should therefore identify trait categories and clades with few observations and more carefully validate predictions for these groups.
 
 Recently, @molinavenegas2026 and @blomberg2025 both recognize a need for multiple phylogenetic imputation in comparative biology to deal with missing traits, yet the capability has lagged behind intent. We believe that the flexibility of Bayesian Chained Equations, along with the *BACE* R package, will provide this capability. While such approaches should not detract from targeted data collection [e.g., see @molinavenegas2026], robust missing data methods will open up new opportunities for combining a multitude of different traits and datasets. By providing biologically informed estimates of missing traits, phylogenetic imputation can broaden evolutionary research and guide conservation and policy decisions for threatened and poorly known species now and into the future.  
 
@@ -804,3 +744,7 @@ During the preparation of this manuscript, the authors used generative AI tools,
 
 ::: {#refs}
 :::
+
+{{< pagebreak >}}
+
+{{< include _simulation-supplement.qmd >}}

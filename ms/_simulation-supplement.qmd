@@ -1,0 +1,114 @@
+# Supporting Information S1. Simulation methods and additional results {#sim-supplement .unnumbered}
+
+## Generating the traits {.unnumbered}
+
+We simulated one observation per species on ultrametric birth–death trees using `sim_bace()` and `ape::rphylo` [@paradis2019] with speciation and extinction rates of 0.8 and 0.4. We crossed two tree sizes, three signal levels (0.3, 0.7 and 0.9), three sets of trait relationships and three missingness patterns. We planned `r big(reps_small)` replicates per scenario for 100 species and `r reps_big` for 500. Replicates were independent within scenarios. We reused seeds across scenarios, varying signal and trait relationships on the same trees and masking each complete dataset three ways.
+
+We generated $x_1$ by adding independent phylogenetic, species and residual effects. For $x_2$, the log rate of the Poisson count, the log odds of the binary trait and the latent value of the ordinal trait, we added $b x_1$ to each trait's own effects. We set $b=0$ or $b=0.5$. In a third setting, we kept $b=0.5$ and added a fully observed covariate with slope 0.8 on $x_1$ (population correlation 0.62). The covariate was related to $x_2$ only through $x_1$. The mean correlation between $x_1$ and $x_2$ was `r cor_typ` across both settings with $b=0.5$.
+
+In all settings, we generated a fully observed continuous driver with slope 0.35 on $x_1$. We generated the unordered categorical trait last, using all other variables in a three-category multinomial logit model. Both non-reference categories had coefficients of 0.4 for the predictors, but their intercepts differed by 0.5 and each had its own random effects. Thus, even at $b = 0$, the driver and the unordered categorical trait retained information about other traits.
+
+We defined signal $\lambda$ as the phylogenetic share of each variable's own latent variance, before adding predictor effects. The species and residual variances were each 1 for continuous variables and 0.1 for all others. The corresponding total variances were $2/(1-\lambda)$ and $0.2/(1-\lambda)$. For the ordinal trait, we set cutpoints at the population quartiles of a normal distribution with mean zero and variance $(2b^2 + 0.2)/(1-\lambda)$. Each level therefore had an expected frequency of 25%. Mean estimates of Pagel's $\lambda$ for $x_1$ were `r lam_x1_txt` at the three signal levels. For discrete traits, signal on the observed scale can differ from the latent signal.
+
+## Creating missing values {.unnumbered}
+
+We masked only the six focal traits, keeping the driver and any additional covariate fully observed.
+
+- **Random.** We removed 30% of the observations for each trait, choosing species independently across traits.
+- **Driver-dependent.** Each standard deviation increase in the driver tripled the odds of missingness. We chose the logistic intercept separately for each dataset to give an expected missing fraction of 30%, then sampled missing values independently conditional on the driver.
+- **By clade.** We randomly selected clades containing 5–15% of species and removed all six traits until at least 30% of values were missing. We restored excess values at random to reach 30% overall. Among species with gaps in these clades, `r clade_partial(100)`% retained one or two observed traits at 100 species and `r clade_partial(500)`% at 500 species.
+
+## Imputation and analysis {.unnumbered}
+
+We fitted each trait model in *MCMCglmm* [@hadfield2010jss] with the other five traits and all fully observed variables as predictors, a phylogenetic random intercept and *BACE*'s default priors. We used Gaussian models for continuous traits, a Poisson model with a log link for counts, probit threshold models for binary and ordinal traits and a multinomial logit model for the unordered categorical trait.
+
+We made seven passes of point imputation, recording stability without automatic retries. Each of the `r m_imp` independent final runs made three posterior-predictive passes and kept the last completed dataset. We used 50,000 MCMC iterations per model for point imputation and the last pass, and 11,250 for the two intervening passes. After discarding 10,000 iterations and retaining every 25th draw, we had 1,600 and 50 draws per model, respectively.
+
+We ran *BACE* 1.0.4 in R 4.5.0 on a Linux cluster with one core per dataset. Imputation averaged `r wall_100` minutes for 100 species and `r wall_500` minutes for 500, totalling about `r corehours` core-hours across completed runs.
+
+**Recovery of individual values.** For each continuous or count trait, we compared the mean imputation $\bar y_i$ with the true value $y_i$ for each of the $H$ removed observations. We divided the root mean squared error by the standard deviation of the observed values, $s_{\mathrm{obs}}$,
+
+$$
+\mathrm{zRMSE}=\frac{1}{s_{\mathrm{obs}}}
+\sqrt{\frac{1}{H}\sum_{i=1}^{H}(\bar y_i-y_i)^2}.
+$$
+
+For counts, we also compared $\log(1+\bar y_i)$ with $\log(1+y_i)$ and used the observed standard deviation on that scale. We calculated coverage as the fraction of removed values inside $\bar y_i \pm t_{m-1,0.975}\sqrt{1+1/m}\,s_i$, where $s_i$ is the standard deviation of the $m = `r m_imp`$ imputations for observation $i$. For categorical traits we scored the most frequently imputed category. If $k$ categories tied, we awarded $1/k$ when the true category was among them and zero otherwise.
+
+**Estimation of the slope.** We regressed $x_2$ on $x_1$ using `nlme::gls` with `ape::corPagel` [@pinheiro2025; @paradis2019]. We estimated Pagel's $\lambda$ by restricted maximum likelihood, trying starting values of 0.5, 0.1 and 0.9 until an estimate fell in $[0,1]$. Otherwise, we refitted the model at the boundary closest to the last finite estimate. If this failed or no estimate was finite, we used the boundary with the higher restricted likelihood. We did not record how often these steps were necessary.
+
+For the original and complete-case data, we used 95% *t* intervals with two fewer degrees of freedom than the number of species analysed. We required at least ten complete species. For the imputed data, we pooled estimates and variances using Rubin's rules [@rubin1987] without the Barnard–Rubin small-sample adjustment [@barnard1999]. We recorded bias (estimated minus true slope), interval width and whether each interval contained the true slope.
+
+We averaged replicates within each scenario, then weighted scenarios equally. Error bars show ±1.96 Monte Carlo standard errors. We counted repeated full-data slope errors once. The settings without the extra covariate shared random draws, so adding $0.5x_1$ to $x_2$ shifted the fitted slope by 0.5 and left its error unchanged.
+
+## Recovery by trait type {.unnumbered}
+
+**Continuous traits.** Coverage of individual values was `r cov_cont_rng` across scenarios (mean Monte Carlo standard error `r mcse_cov_cell`). When gaps clustered in clades, coverage for $x_1$ fell to `r cov_x1_clade_rng` at $b=0.5$. At $b=0$ with 100 species, coverage for the two continuous traits was `r cov_floor_clade_100_rng` under the same masking pattern.
+
+**Counts.** Increasing the signal also increased variation in the Poisson rate. At signal 0.9 and $b=0.5$, median variance-to-mean ratios were `r vmr_cor_100` at 100 species and `r vmr_cor_500` at 500. Median maximum counts were `r max_cor_100` and `r max_cor_500`, respectively, with a largest count of `r max_cor_largest`. At $b=0$, the median ratios averaged `r vmr_floor_09`. We estimated count dispersion and the extent of partial masking in clades using the first `r clmask$n_seeds[clmask$n_species == 100]` and `r clmask$n_seeds[clmask$n_species == 500]` seeds at 100 and 500 species, respectively.
+
+Large counts dominated errors on the original scale. Mean zRMSE rose with signal (`r zr_cnt_raw_sig`) and exceeded one in `r zr_cnt_raw_over1` of `r n_scen` scenarios. On the log scale, zRMSE was `r zr_cnt_log_rng` and exceeded one in `r cnt_log_over1` scenarios. It still exceeded the error for $x_2$ in every scenario, by `r cnt_log_minus_x2` on average.
+
+**Categorical traits.** To assess how uneven category frequencies affected accuracy, we calculated the proportion of species in the most common category before removing values, using the first `r base_seeds_100` seeds at 100 species and `r base_seeds_500` at 500. This reference describes the full dataset. Category frequencies among the removed values may differ, particularly when gaps depend on the driver or cluster in clades.
+
+::: {custom-style="Table Caption"}
+**Table S1.** Mean classification accuracy and frequency of the most common category (reference) across scenarios. The last three columns show accuracy minus the reference in percentage points for each setting, averaged across tree sizes and missingness patterns.
+:::
+
+```{r}
+#| label: category-comparisons
+gain <- merge(acc_cells, base, by = c("n_species", "phylo_signal", "regime", "trait"))
+gain$delta <- gain$mean - gain$majority_share
+by_class <- aggregate(cbind(mean, majority_share) ~ trait + phylo_signal, gain, mean)
+by_setting <- aggregate(delta ~ trait + phylo_signal + regime, gain, mean)
+by_setting <- reshape(by_setting, idvar = c("trait", "phylo_signal"), timevar = "regime", direction = "wide")
+tab_cat <- merge(by_class, by_setting, by = c("trait", "phylo_signal"))
+class_names <- c(bin = "Binary", ord = "Ordinal", cat3 = "Unordered")
+tab_cat <- tab_cat[order(match(tab_cat$trait, names(class_names)), tab_cat$phylo_signal), ]
+knitr::kable(data.frame(Trait = unname(class_names[tab_cat$trait]), Signal = tab_cat$phylo_signal,
+                        lapply(tab_cat[, c("mean", "majority_share", paste0("delta.", names(reg_lab)))],
+                               function(x) minus(pct(x, 1)))),
+             col.names = c("Trait", "Signal", "Accuracy (%)", "Reference (%)", "Slope 0", "Slope 0.5", "0.5 + covariate"),
+             align = "lrrrrrr", row.names = FALSE, format = "pipe")
+```
+
+## Bias, coverage and precision of the slope {.unnumbered}
+
+When the true slope was zero, the largest absolute scenario bias for *BACE* was `r bace_bias_floor_max`. When it was 0.5, *BACE* underestimated it by `r bace_under_100_txt` at signals of 0.3, 0.7 and 0.9, respectively, with 100 species. The corresponding differences at 500 species were `r bace_under_500_txt`. Underestimation was smallest when gaps clustered in clades. We did not isolate its cause.
+
+Coverage for *BACE* was `r cov_arm_rng("bace", 100)` with 100 species and `r cov_arm_rng("bace", 500)` with 500. For the original data, coverage was `r cov_orc(100)` and `r cov_orc(500)`, respectively. Intervals after imputation were `r wr_orc(100)` and `r wr_orc(500)` times as wide as those for the original data.
+
+Complete-case estimates had little bias (maximum absolute bias `r cc_bias_max`), although coverage fell as low as `r cc_cov_min`. Conditional on $x_1$, none of the masking rules depended on $x_2$. Our simulations therefore do not test the bias that deletion can introduce when inclusion depends on the outcome after accounting for the predictor [@white2010].
+
+::: {custom-style="Table Caption"}
+**Table S2.** Percentage of species retained after deletion, coverage (%) of 95% slope intervals for *BACE* and complete cases, and *BACE* bias when the slope was 0.5. The ratio compares mean interval widths (complete cases divided by *BACE*). We averaged scenario means and ratios using available estimates for each method.
+:::
+
+```{r}
+#| label: slope-comparisons
+#| tbl-colwidths: [12, 23, 13, 11, 21, 10, 10]
+summarise_patterns <- function(d, value) {
+  aggregate(d[value], d[c("n_species", "mechanism")], mean)
+}
+tab_slope <- Reduce(function(x, y) merge(x, y, by = c("n_species", "mechanism")), list(
+  summarise_patterns(runs, "cc_frac_kept"),
+  summarise_patterns(bb, "covered"),
+  summarise_patterns(subset(arm_cells, arm == "complete_case"), "covered"),
+  summarise_patterns(w_both, "ratio"),
+  summarise_patterns(subset(bb, regime != "floor"), "bias")))
+tab_slope <- tab_slope[order(tab_slope$n_species, match(tab_slope$mechanism, names(mech_lab))), ]
+knitr::kable(with(tab_slope, data.frame(n_species, unname(mech_lab[mechanism]), pct(cc_frac_kept, 1),
+                                         pct(covered.x, 1), pct(covered.y, 1), fmt2(ratio), minus(fmt3(bias)))),
+             col.names = c("Species", "Gaps", "Retained", "BACE", "Complete cases", "Ratio", "Bias"),
+             align = "rlrrrrr", row.names = FALSE, format = "pipe")
+```
+
+## Diagnostics and sensitivity checks {.unnumbered}
+
+**Unfinished runs.** Singular mixed-model equations accounted for `r n_singular` failures (`r pct_fail`% of planned runs), all at signal 0.7 or 0.9. At 100 species and signal 0.9, `r pct_fail_09_n100`% of runs failed this way. Of the remaining `r n_absent` runs without results, 21 exceeded the time limit and seven failed in *MCMCglmm* when clade masking left an ordinal level unobserved. Since version 1.0.6, *BACE* omits such levels from the fitted ordinal model.
+
+**Stability.** The chained imputations passed the stability check in `r conv_100`% of runs with 100 species and `r conv_500`% with 500. Clade masking accounted for `r clade_flag_share`% of all flags. The check flagged `r flag_clade_100`% and `r flag_clade_500`% of runs with clade masking, compared with `r flag_other_100`% and `r flag_other_500`% for the other two patterns. The lowest pass rate was `r conv_min`% (500 species, signal 0.3, slope 0.5 without the extra covariate, clade masking). In that scenario, slope coverage was `r conv_min_cov` and zRMSE for $x_1$ was `r conv_min_zr`. The summaries combine flagged and unflagged runs, so we cannot compare their performance directly.
+
+**Extreme counts.** *BACE* capped the predicted Poisson rate at three times the largest observed count plus five. At signals of 0.3, 0.7 and 0.9, the cap applied at least once in `r cap_100` of runs with 100 species and `r cap_500` with 500. In a separate paired check, we reran the ten most affected datasets with and without the cap. Without it, four fits failed and count errors increased in the six remaining pairs.
+
+**Count intervals.** Coverage of the default symmetric 95% intervals was `r cov_cnt_rng`. The main simulations did not retain the model fits needed to compare interval methods. In a separate check of 729 removed counts from 24 datasets, the default intervals covered 93% of all counts and 76% of counts above 20. Intervals based on posterior-predictive quantiles covered 99% and 92%, respectively. *BACE* 1.0.6 added this option to `get_imputation_intervals()` (`method = "predictive"`).
