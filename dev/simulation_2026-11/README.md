@@ -143,6 +143,38 @@ signal shouldn't hurt much.
 
 ---
 
+## The n = 50 add-on (December 2026)
+
+A reviewer pointed out that many comparative datasets have far fewer than 100 species. So the
+grid gained a third tree size, **n = 50**, run as an add-on to the finished campaign: the same
+27 combinations of signal, information regime and missingness, the same settings (M = 20,
+nitt = 50,000, burn-in 10,000, thin 25, 7 chained runs), **500 seeds** each. That is 13,500
+datasets at roughly 10–15 minutes apiece, about 2,700 core-hours.
+
+What to expect: the complete-case arm will usually decline under random missingness (with six
+traits each 30% missing, about 6 of 50 species are complete, below the 10-species floor), which
+is itself a finding; singular fits will be more frequent than the 1.3% seen at n = 100 with
+strong signal; whole clades are 3–8 species.
+
+Run it on **BACE 1.0.6** (the campaign ran 1.0.4): 1.0.6 drops an ordinal level that nobody
+observes instead of crashing (7 crashes in the campaign, all whole-clade at strong signal, and
+more likely at n = 50) and records the posterior-predictive count interval next to the default
+one. Neither change alters the imputations; say so in the paper.
+
+```bash
+cd <BACE repo root> && git pull && R CMD INSTALL .      # 1.0.6
+cd dev/simulation_2026-11
+ONLY='^n50_' REPS=500 DRY_RUN=1 bash run_all.sh        # look at the task list first
+ONLY='^n50_' REPS=500 CORES=<cores> OUT=<the campaign results dir> bash run_all.sh
+Rscript collect.R <the campaign results dir>            # tables for all three tree sizes
+Rscript design_baselines.R                              # the three design tables, now with n = 50
+```
+
+Writing into the campaign's results directory is deliberate: `collect.R` then produces one set of
+tables for n = 50, 100 and 500, and the current collector also writes `per_dataset_coverage.csv`
+and `summary_coverage.csv` (per-value interval coverage), which the November tables lacked.
+Send back the CSVs that `collect.R` and `design_baselines.R` write (not the .rds files).
+
 ## Running it
 
 ```bash

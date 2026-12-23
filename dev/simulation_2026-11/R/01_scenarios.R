@@ -15,7 +15,10 @@
 #' @param mechanism    how the gaps are made
 #' @param miss_frac    fraction of values hidden in each trait
 #' @return a data frame, one row per scenario, with an `id` you can use as a filename
-make_scenarios <- function(n_species    = c(100, 500),
+## n = 50 was added on 2026-12-23 as an add-on (a reviewer pointed out that many comparative
+## datasets are smaller than 100 species). It runs with the same settings; see README "The n = 50
+## add-on". A plain run_all.sh queues it too, and skips the n = 100 and 500 datasets already done.
+make_scenarios <- function(n_species    = c(50, 100, 500),
                            phylo_signal = c(0.3, 0.7, 0.9),
                            mechanism    = c("mcar", "mar", "clade"),
                            miss_frac    = 0.30) {

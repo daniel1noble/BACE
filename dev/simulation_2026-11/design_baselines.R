@@ -16,7 +16,7 @@
 # 500-tip tree and do not change the data.
 #
 # Usage:  Rscript design_baselines.R [seeds_n100] [seeds_n500]
-#   seeds_n100  seeds per n = 100 scenario (default 200)
+#   seeds_n100  seeds per scenario at n = 50 and n = 100 (default 200)
 #   seeds_n500  seeds per n = 500 scenario (default 50)
 # Writes the three CSVs into BACE_campaign_results_2026-11/.
 
@@ -39,7 +39,7 @@ scen <- scen[scen$mechanism == "mcar", ]
 share <- list(); disp <- list(); clade <- list()
 for (i in seq_len(nrow(scen))) {
   s <- scen[i, ]
-  n_seeds <- if (s$n_species == 100) seeds_n100 else seeds_n500
+  n_seeds <- if (s$n_species == 500) seeds_n500 else seeds_n100
   for (seed in seq_len(n_seeds)) {
     sim   <- simulate_traits(s, seed, measure = FALSE)
     truth <- sim$truth
@@ -81,7 +81,7 @@ se <- function(v) sd(v) / sqrt(length(v))
 baseline <- merge(aggregate(majority_share ~ n_species + phylo_signal + regime + trait, share, mean),
                   setNames(aggregate(majority_share ~ n_species + phylo_signal + regime + trait, share, se),
                            c("n_species", "phylo_signal", "regime", "trait", "majority_share_se")))
-baseline$n_seeds <- ifelse(baseline$n_species == 100, seeds_n100, seeds_n500)
+baseline$n_seeds <- ifelse(baseline$n_species == 500, seeds_n500, seeds_n100)
 baseline <- baseline[order(baseline$n_species, baseline$phylo_signal, baseline$regime, baseline$trait), ]
 write.csv(baseline, file.path(out_dir, "majority_baseline.csv"), row.names = FALSE)
 
@@ -91,7 +91,7 @@ dispersion <- Reduce(function(a, b) merge(a, b, by = by_cell), list(
   setNames(aggregate(max_count ~ n_species + phylo_signal + regime, disp, median),             c(by_cell, "max_count_median")),
   setNames(aggregate(max_count ~ n_species + phylo_signal + regime, disp, max),                c(by_cell, "max_count_largest")),
   setNames(aggregate(share_zero ~ n_species + phylo_signal + regime, disp, mean),              c(by_cell, "share_zero_mean"))))
-dispersion$n_seeds <- ifelse(dispersion$n_species == 100, seeds_n100, seeds_n500)
+dispersion$n_seeds <- ifelse(dispersion$n_species == 500, seeds_n500, seeds_n100)
 dispersion <- dispersion[order(dispersion$n_species, dispersion$phylo_signal, dispersion$regime), ]
 write.csv(dispersion, file.path(out_dir, "count_dispersion.csv"), row.names = FALSE)
 
@@ -102,7 +102,7 @@ masking <- Reduce(function(a, b) merge(a, b, by = "n_species"), list(
   setNames(aggregate(share_one_or_two_observed ~ n_species, clade, min),        c("n_species", "share_one_or_two_observed_min")),
   setNames(aggregate(share_one_or_two_observed ~ n_species, clade, max),        c("n_species", "share_one_or_two_observed_max")),
   setNames(aggregate(share_partly_observed ~ n_species, clade, mean),           c("n_species", "share_partly_observed_mean"))))
-masking$n_seeds <- ifelse(masking$n_species == 100, seeds_n100, seeds_n500)
+masking$n_seeds <- ifelse(masking$n_species == 500, seeds_n500, seeds_n100)
 write.csv(masking, file.path(out_dir, "clade_masking.csv"), row.names = FALSE)
 
 cat("wrote majority_baseline.csv, count_dispersion.csv and clade_masking.csv into", out_dir, "\n")

@@ -6,6 +6,7 @@
 #   REPS=2 bash run_all.sh             # a tiny rehearsal of exactly the same thing
 #   CORES=20 bash run_all.sh           # 20 at a time
 #   DRY_RUN=1 bash run_all.sh          # write the task list and stop -- read it
+#   ONLY='^n50_' REPS=500 bash run_all.sh   # only the scenarios whose id matches (here the n = 50 add-on)
 #
 # It writes every command to tasks.txt before running anything, so you can see precisely what the
 # campaign will do. Each line is a complete, copy-pasteable run_one.R call.
@@ -18,6 +19,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 
 CORES="${CORES:-7}"
 REPS="${REPS:-1000}"
+ONLY="${ONLY:-}"          # a regular expression on the scenario id; empty = every scenario
 OUT="${OUT:-$HERE/results}"
 M="${M:-20}"; NITT="${NITT:-50000}"; BURNIN="${BURNIN:-10000}"; THIN="${THIN:-25}"; RUNS="${RUNS:-7}"
 # The final runs reuse the chained-phase chain unless these are set (the chain-length pilot
@@ -39,6 +41,10 @@ echo "$VERS" | tee "$OUT/versions.txt"
 
 # The scenario list comes from R/01_scenarios.R -- one definition, used here and by run_one.R.
 IDS=$(Rscript -e "source('$HERE/R/01_scenarios.R'); cat(make_scenarios()\$id, sep = '\n')")
+if [ -n "$ONLY" ]; then
+  IDS=$(echo "$IDS" | grep -E "$ONLY")
+  [ -z "$IDS" ] && { echo "ONLY='$ONLY' matches no scenario id." >&2; exit 1; }
+fi
 
 TASKS="$OUT/tasks.txt"; : > "$TASKS"
 for id in $IDS; do
