@@ -1,6 +1,23 @@
-# Project state (updated 2026-12-23)
+# Project state (updated 2026-12-24)
 
 Keep this current — it's the shared "where are we" so nobody re-derives it.
+
+## 2026-12-24: Dan's rewrite of the simulation section, his Word comments resolved
+
+- Dan condensed the simulation Methods and Results (commit 21c88cf, 2026-12-23) and moved the
+  detail into `ms/_simulation-supplement.qmd` (Supporting Information S1, included at the end of
+  `ms.qmd`; Tables S1 and S2 computed from the same chunk). His tracked changes on that render
+  (abstract, introduction, results, discussion) are integrated.
+- His two comments: (1) "shouldn't we have 1,000 simulated datasets per scenario?" -- yes:
+  1,000 at n = 100 and 250 at n = 500 (seeds 1-1,000 / 1-250 in the tables; 983-1,000 and
+  248-250 completed per scenario); the 20 is m = 20 completed datasets BACE makes per simulated
+  dataset. The design paragraph now states both numbers. (2) "complete cases unbiased even with
+  non-random gaps, really?" -- yes, because no masking rule depended on x2 once x1 is accounted
+  for; sentence added (Little & Rubin 2002), and the design is stated not to test
+  outcome-dependent missingness.
+- "C. R. White et al., 2021" in the introduction was the citation style disambiguating two
+  cited Whites (White & Carlin 2010 in the supplement); the supplement now cites Little & Rubin
+  2002 for that point, so the initials are gone.
 
 ## 2026-12-23: manuscript simulation section switched to the 2026-11 campaign; package docs corrected
 
